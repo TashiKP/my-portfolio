@@ -493,6 +493,9 @@ html.locked,html.locked body{overflow:hidden}
 .bcoll .f2{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:700;font-style:italic;text-transform:uppercase;letter-spacing:-.02em}
 .bcoll .f3{font-family:"JetBrains Mono",monospace;font-weight:500;letter-spacing:.02em}
 .bcoll .f4{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:600;font-size:1.15em}
+/* the white page going dark as you leave it for the gallery */
+#inside::after{content:"";position:absolute;inset:-2px;pointer-events:none;z-index:20;opacity:calc(var(--dark,0)*4);
+  background:radial-gradient(ellipse 75% 85% at 50% 42%,transparent calc((1 - var(--dark,0))*130% - 40%),#000 calc((1 - var(--dark,0))*130% + 10%))}   /* the lights go out from the edges in */
 #dosub{margin:3.2vh 0 0;font:400 clamp(15px,1.25vw,19px)/1.6 "Space Grotesk",system-ui,sans-serif;color:#555;opacity:0}
 @media (max-width:760px){ #name #n1{font-size:5.4cqw} #name #n2{font-size:14cqw} }
 /* the Figma world begins with the white page */
@@ -517,16 +520,7 @@ body.ov #skip{opacity:0!important}
 #rows .row{cursor:pointer}
 ::selection{background:#ededed;color:#0b0b0b}
 /* ---- Websites & photos ---- */
-#paint{position:relative;height:100vh;overflow:hidden;background:#000;color:#fff;z-index:5}
-#fluidcv{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .6s;touch-action:pan-y}
-#paint .big{position:absolute;left:0;right:0;text-align:center;top:50%;translate:0 -50%;margin:0;font:700 7.2vw/.8 Inter,system-ui,sans-serif;letter-spacing:-.055em;text-transform:uppercase;white-space:nowrap;pointer-events:none}
-#paint .phint{position:absolute;right:1.4%;top:40%;margin:0;font:600 11px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:0;transition:opacity .8s;pointer-events:none}
 /* once the liquid runs, the headline is drawn inside it (so it bends); the h2 stays for screen readers */
-#paint.fluid #fluidcv{opacity:1}
-#paint.fluid .big{opacity:0}
-#paint.fluid .phint{opacity:.7}
-#paint.fluid.stirred .phint{opacity:0}
-body.deck #paint{position:absolute!important}
 
 /* ---- My story: the gallery corridor (after 100yearsmonet.com) ---- */
 .g-track{height:calc(7*60vh + 100vh);position:relative}
@@ -597,9 +591,42 @@ body.deck #gallery{position:absolute!important;height:100vh;background:#05070d!i
 #gallery .g-story{position:absolute;left:50%;top:50%;translate:-50% -50%;width:min(760px,86vw);text-align:center;pointer-events:none}
 #gallery .g-ch{margin:0 0 18px;font:400 14px/1 Inter,system-ui,sans-serif;letter-spacing:.04em;color:rgba(239,229,201,.7);opacity:0;transition:opacity .6s}
 #gallery .g-ch.in{opacity:1}
+#gallery .g-ch:empty{display:none}
 #gallery .g-txt{margin:0;font:300 clamp(26px,2.3vw,38px)/1.18 "Cormorant Garamond",Georgia,serif;color:var(--cream);text-wrap:pretty}
 #gallery .g-txt span{display:inline-block;opacity:0;filter:blur(6px);transform:translateY(.35em)}
 #gallery .g-gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* warm-up (gallery3d.js): a title in the dark while the lamps come on; the rest of the gallery's text waits */
+#gallery .g-intro{position:absolute;left:0;right:0;top:50%;translate:0 -50%;margin:0;text-align:center;pointer-events:none;z-index:3;
+  font:300 clamp(34px,3.6vw,58px)/1 "Cormorant Garamond",Georgia,serif;letter-spacing:.01em;color:var(--cream);opacity:0;filter:blur(8px);transition:opacity 1s ease,filter 1s ease}
+#gallery .g-intro.on{opacity:1;filter:none}
+#gallery.intro>:not(.g-gl):not(.g-intro){opacity:0}
+/* close-up on a painting (gallery3d.js): the story line steps aside and a museum wall label appears beside the picture */
+#gallery .g-story{transition:opacity .5s}
+#gallery.focus .g-story{opacity:0}
+#gallery .g-label{position:absolute;right:6vw;top:50%;z-index:4;width:min(330px,28vw);box-sizing:border-box;padding:26px 26px 22px;
+  background:#efe9dc;color:#1d1a16;box-shadow:0 18px 50px rgba(0,0,0,.45);font:400 13px/1.55 Inter,system-ui,sans-serif;
+  opacity:0;visibility:hidden;translate:0 calc(-50% + 14px);transition:opacity .45s ease,translate .6s cubic-bezier(.2,.7,.2,1),visibility 0s .45s}
+#gallery.focus .g-label{opacity:1;visibility:visible;translate:0 -50%;transition:opacity .6s ease .75s,translate .8s cubic-bezier(.2,.7,.2,1) .75s,visibility 0s .75s}
+#gallery .g-label .gl-k{margin:0 0 10px;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#7b7064}
+#gallery .g-label h3{margin:0;font:400 30px/1.05 "Cormorant Garamond",Georgia,serif;letter-spacing:-.005em}
+#gallery .g-label .gl-ch{margin:8px 0 0;font:italic 400 16px/1.35 "Cormorant Garamond",Georgia,serif;color:#5a5047}
+#gallery .g-label .gl-note{margin:12px 0 0;font:400 18px/1.45 "Cormorant Garamond",Georgia,serif;color:#2a251f}
+#gallery .g-label .gl-pj{margin-top:16px;padding-top:14px;border-top:1px solid rgba(29,26,22,.16)}
+#gallery .g-label .gl-pj p{margin:0 0 8px}
+#gallery .g-label .gl-pk{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#7b7064}
+#gallery .g-label .gl-tech{font:500 11.5px/1.4 "JetBrains Mono",monospace;color:#5a5047}
+#gallery .g-label a{color:#1d1a16;text-underline-offset:3px}
+#gallery .g-label .gl-back{display:inline-flex;align-items:center;gap:8px;margin-top:18px;padding:0;border:0;background:none;cursor:pointer;font:500 12px/1 Inter,system-ui,sans-serif;color:#1d1a16}
+#gallery .g-label .gl-back kbd{font:500 10px/1 Inter,system-ui,sans-serif;padding:3px 5px;border:1px solid rgba(29,26,22,.3);border-radius:3px;color:#5a5047}
+/* wide screens: the label hangs on the wall in 3D (gallery3d.js); the card stays only for screen readers, plus a Back button */
+#gallery.wall-label .g-label{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;overflow:hidden!important;clip-path:inset(50%)!important;box-shadow:none!important}
+#gallery .g-back{position:absolute;left:50%;bottom:5vh;z-index:4;display:inline-flex;align-items:center;gap:9px;padding:10px 16px;border:1px solid rgba(239,229,201,.28);border-radius:999px;
+  background:rgba(6,8,14,.55);backdrop-filter:blur(6px);color:var(--cream);font:500 13px/1 Inter,system-ui,sans-serif;cursor:pointer;
+  opacity:0;visibility:hidden;translate:-50% 10px;transition:opacity .35s,translate .5s cubic-bezier(.2,.7,.2,1),visibility 0s .35s}
+#gallery .g-back kbd{font:500 10px/1 Inter,system-ui,sans-serif;padding:3px 5px;border:1px solid rgba(239,229,201,.35);border-radius:3px;color:rgba(239,229,201,.75)}
+#gallery .g-back:hover{background:rgba(6,8,14,.75)}
+#gallery.focus.wall-label .g-back{opacity:1;visibility:visible;translate:-50% 0;transition:opacity .5s ease 1s,translate .7s cubic-bezier(.2,.7,.2,1) 1s,visibility 0s 1s}
+@media (max-width:760px){ #gallery .g-label{right:4vw;left:4vw;top:auto;bottom:4vh;width:auto;translate:0 14px} #gallery.focus .g-label{translate:0 0} }
 #gallery.webgl .g-view,#gallery.webgl .g-dust{display:none}
 #gallery.gl-on::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 95% at 50% 45%,transparent 55%,rgba(0,0,0,.55))}
 #gallery.gl-on .g-story,#gallery.gl-on .g-hud{z-index:2}
@@ -615,6 +642,11 @@ body.deck #gallery{position:absolute!important;height:100vh;background:#05070d!i
 @media (prefers-reduced-motion: reduce){ #gallery.gl-on .g-txt.in,#gallery.gl-on .g-ch.in{animation:none} }
 #gallery.gl-on .g-txt{font-size:clamp(28px,3vw,50px);line-height:1.12;text-shadow:0 2px 30px rgba(0,0,0,.55)}
 #gallery.gl-on .g-ch{text-shadow:0 1px 12px rgba(0,0,0,.6)}
+/* keep the line readable whatever is behind it: a wide, feathered pool of shadow under the text (no visible edge),
+   and the line sits a little below the bright vanishing point of the hall */
+#gallery.gl-on .g-story{top:53%!important}
+#gallery.gl-on .g-story::before{content:"";position:absolute;left:50%;top:50%;width:155%;height:280%;translate:-50% -50%;z-index:-1;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(3,4,10,.66),rgba(3,4,10,.42) 42%,rgba(3,4,10,.14) 75%,rgba(3,4,10,0))}
 /* burn-off: each word catches like paper, glows ember-orange, and lifts away as smoke. Staggered from a random-ish order */
 #gallery.gl-on .g-story.burn .g-txt span{animation:gburn 1s cubic-bezier(.4,0,.6,1) forwards!important;animation-delay:calc(var(--b,0)*1s)!important}
 #gallery.gl-on .g-story.burn .g-ch{animation:gburn .9s cubic-bezier(.4,0,.6,1) .1s forwards}
@@ -624,14 +656,16 @@ body.deck #gallery{position:absolute!important;height:100vh;background:#05070d!i
   55%{opacity:.85;color:#ff8a3a;filter:blur(1px);text-shadow:0 0 14px rgba(255,120,40,.8),0 0 40px rgba(200,60,10,.4)}
   100%{opacity:0;color:#5a2a14;filter:blur(9px);transform:translateY(-.55em) scale(1.04);text-shadow:0 0 0 transparent}}
 @media (prefers-reduced-motion: reduce){ #gallery.gl-on .g-story.burn .g-txt span,#gallery.gl-on .g-story.burn .g-ch{animation:none!important} }
+/* paper burn (BURN in the script): the line is redrawn on a canvas and burnt there, so the real text hides meanwhile */
+#gallery .g-burn{position:absolute;inset:0;pointer-events:none;z-index:3}
+#gallery .g-burn canvas{position:absolute;display:block}
+#gallery .g-story.burning .g-txt,#gallery .g-story.burning .g-ch{visibility:hidden;animation:none!important}
 #gallery .g-txt.in span{animation:gword .7s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(.35s + var(--k)*55ms)}
 @keyframes gword{to{opacity:1;filter:none;transform:none}}
 @media (prefers-reduced-motion: reduce){ #gallery .g-txt span{opacity:1;filter:none;transform:none;animation:none!important} #gallery .g-ch{transition:none} }
 @media (prefers-reduced-motion: reduce){ #gallery .g-floor,#gallery .g-dust i{animation:none} #gallery .g-lab{transition:none} }
-#paint .pdown{position:absolute;left:50%;bottom:4.5vh;translate:-50% 0;margin:0;font:500 11px/1 Inter,system-ui,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.55);pointer-events:none;animation:pdown 2.4s ease-in-out infinite}
 @keyframes pdown{50%{transform:translateY(5px);opacity:.6}}
 .sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-@media (max-width:760px){ #paint .phint{display:none} }
 </style>
 <script type="importmap">{"imports":{"three":"./assets/vendor/three.module.min.js","three/addons/":"./assets/vendor/addons/"}}</script>
 </head>
@@ -776,16 +810,6 @@ window.LOADER = (() => {
       <div class="band dark" aria-hidden="true"><div class="bscroll"><div class="bcoll"></div></div></div>
     </div>
   </div>
-</section>
-
-<!-- Websites & photos: liquid mercury with cursor ripples, bending the huge headline under it
-     (rebuilt after crz.studio's hero: same method and constants, written for this page). The <h2> is what shows
-     when WebGL or motion is off, and what screen readers read. -->
-<section id="paint" aria-label="My story">
-  <canvas id="fluidcv" aria-hidden="true"></canvas>
-  <h2 class="big">This is my story</h2>
-  <p class="phint" aria-hidden="true">Move through the metal</p>
-  <p class="pdown" aria-hidden="true">Scroll ↓</p>
 </section>
 
 <!-- My story as a gallery (built by GALLERY in the script) -->
@@ -1206,9 +1230,10 @@ if (flowEl) new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting) fl
 
 /* ---------- deck: one Figma section holds every frame; the scroll itself drives the camera ---------- */
 const deckOn = innerWidth > 760;   // after the white page, the rest of the site lives in the Figma section
-const screens = [], NAMES = ['Home','What I do','My story','Gallery'], PAGE_OF = [0,0,1,1];
+const screens = [], NAMES = ['Home','What I do','Gallery'], PAGE_OF = [0,0,1];
+const GI = NAMES.indexOf('Gallery');   // the gallery's screen number: everything that needs it reads this, never a hard-coded number
 // where each screen sits on the canvas: column and row (one row). SLIDE: a screen whose move to the next never zooms out (-1 = none).
-const COL = [0,1,2,3], ROW = [0,0,0,0], SLIDE = -1;   // no plain slides: every move between frames goes through the Figma view   // "My story" → Gallery is a plain slide
+const COL = [0,1,2], ROW = [0,0,0], SLIDE = -1;   // no plain slides: every move between frames goes through the Figma view   // "My story" → Gallery is a plain slide
 const NCOL = Math.max(...COL)+1, NROW = Math.max(...ROW)+1;
 let ovOn = false, ovT = 0, ovE = 0, ovBack = 2, homePending = false;
 let idx = 1, world = null, pos = 1, target = 1, lastWheel = 0, lastDir = 1, jumping = false, departed = false, shownSel = -1, gStart = 0, prevDy = 0, lastS = 1;
@@ -1254,7 +1279,10 @@ function render(){
   const near=Math.round(pos);
   if (near!==shownSel){ shownSel=near; layers(near); pagerOn(near); }
   if (!departed && Math.abs(pos-idx)>.25){ departed=true; screens.forEach(resetEnter); }
+  const dk = (smooth(clamp((pos-(GI-1))/.55))*(1-ovE)).toFixed(3);   // "What I do" goes dark as you leave it for the gallery (not in the All pages view)
+  if (dk !== lastDark){ lastDark = dk; (darkEl ||= document.getElementById('inside'))?.style.setProperty('--dark', dk); }
 }
+let darkEl = null, lastDark = '';
 function tick(now){
   requestAnimationFrame(tick);
   if (!done || !deckOn) return;
@@ -1301,11 +1329,11 @@ if (deckOn){
   world = document.createElement('div'); world.id = 'world';
   world.innerHTML = '<div id="wsec"><div class="spill">Portfolio</div></div>';
   $('#hero').before(world);
-  const inside = $('#inside'), paint = $('#paint');
+  const inside = $('#inside');
   const homefr = document.createElement('section'); homefr.id = 'homefr';
   homefr.innerHTML = '<p class="hf1">Hi, I am</p><p class="hf2">Tashi Kuenga.</p>';
   const gallery = $('#gallery');
-  [homefr, inside, paint, gallery].forEach(el => el.classList.add('scr')); screens.push(homefr, inside, paint, gallery);
+  [homefr, inside, gallery].forEach(el => el.classList.add('scr')); screens.push(homefr, inside, gallery);
   screens.forEach((el,k)=>{ world.appendChild(el); const l=document.createElement('div'); l.className='wlab'; l.textContent=NAMES[k]; world.appendChild(l); });
   layout(); render(); screens.forEach(sc=>sc.querySelectorAll('.reveal').forEach(r=>r.classList.add('in')));
   const pg = document.createElement('nav'); pg.id='pager'; pg.setAttribute('aria-label','Screens');
@@ -1745,164 +1773,6 @@ const SKY = (() => {
   return { show(){ on = true; t0 = performance.now(); cv.classList.add('on'); }, set(p){ vis = 1 - Math.min(1, Math.max(0, p / .3)); cv.style.visibility = vis > 0 ? '' : 'hidden'; } };
 })();
 
-/* ---------- Websites & photos: liquid mercury with cursor ripples (rebuilt after crz.studio's hero, matching its method
-   and the constants read from a WebGL trace of it; written for this page, with Tashi's words in place of theirs).
-   1. A slowly churning mercury surface: layered value noise, warped by more noise, shaded like polished metal under
-      two soft studio light strips and one hard highlight. Time runs at 0.6× real seconds.
-   2. A water-ripple simulation (320×200 cells, 2.4 % loss per step): the pointer presses a short capsule from its last
-      position to its current one (radius 0.018 of the height) into it each step.
-   3. The ripples lift the mercury, their slope splits its reflection into red/green/blue (dispersion 2.4) and adds a
-      soap-film tint (sheen 3.2), and bends the white headline underneath with a per-channel offset (refraction 0.1).
-   Without WebGL2 or with reduced motion, the plain black page and the <h2> show instead. */
-const FLUID = (() => {
-  const sec = document.getElementById('paint'), cv = document.getElementById('fluidcv');
-  if (!sec || !cv || matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
-  const gl = cv.getContext('webgl2', { alpha:false, antialias:false });
-  if (!gl || !gl.getExtension('EXT_color_buffer_float')) return null;
-
-  const VS = `#version 300 es
-    in vec2 aPos; out vec2 vUv; void main(){ vUv = aPos*.5+.5; gl_Position = vec4(aPos,0.,1.); }`;
-  const SIM = `#version 300 es
-    precision highp float; in vec2 vUv; out vec4 o;
-    uniform sampler2D uState; uniform vec2 uTexel, uA, uB; uniform float uForce, uRadius, uAspect;
-    void main(){
-      vec2 s = texture(uState, vUv).rg;                       // r = height now, g = height one step ago
-      float around = texture(uState, vUv + vec2(uTexel.x,0.)).r + texture(uState, vUv - vec2(uTexel.x,0.)).r
-                   + texture(uState, vUv + vec2(0.,uTexel.y)).r + texture(uState, vUv - vec2(0.,uTexel.y)).r;
-      float h = (around*.5 - s.g) * .976;                     // wave equation with a little loss each step
-      vec2 k = vec2(uAspect,1.), pa = (vUv-uA)*k, ba = (uB-uA)*k;
-      float along = clamp(dot(pa,ba) / max(dot(ba,ba),1e-6), 0., 1.);
-      h += uForce * (1. - smoothstep(0., uRadius, length(pa - ba*along)));   // the pointer's stroke
-      o = vec4(clamp(h,-2.,2.), s.r, 0., 1.);
-    }`;
-  const SHOW = `#version 300 es
-    precision highp float; in vec2 vUv; out vec4 o;
-    uniform sampler2D uRipple, uText; uniform float uTime, uAspect;
-    const float RIPPLE_AMP = .0075, TEXT_BEND = .1, DISPERSION = 2.4, SHEEN = 3.2;
-    float hash(vec2 p){ vec3 q = fract(p.xyx*.1031); q += dot(q, q.yzx+33.33); return fract((q.x+q.y)*q.z); }
-    float noise(vec2 p){ vec2 i = floor(p), f = fract(p), u = f*f*f*(f*(f*6.-15.)+10.);
-      return mix(mix(hash(i), hash(i+vec2(1,0)), u.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), u.x), u.y); }
-    const mat2 TURN = mat2(1.6,1.2,-1.2,1.6);
-    float layers(vec2 p, int n, float fall){ float v = 0., a = .5; for (int i = 0; i < 4; i++){ if (i >= n) break; v += a*noise(p); p = TURN*p; a *= fall; } return v; }
-    vec2 swirl(vec2 p, float t){ return vec2(layers(p + t*vec2(.31,.17), 3, .5), layers(p + vec2(5.2,1.3) - t*vec2(.23,.29), 3, .5)); }
-    float surface(vec2 p, vec2 w, float t){ return layers(p + 1.9*w + vec2(t*.11, -t*.07), 4, .4); }
-    vec3 studio(vec3 r){                                       // what the metal reflects
-      float sky = smoothstep(-.6, 1., r.y), e = mix(.02, .16, sky*sky);
-      e += exp(-pow((r.y-.45)*9., 2.)) * smoothstep(1., .1, abs(r.x+.1));          // long horizontal light strip
-      e += .5 * exp(-pow((r.x-.62)*11., 2.)) * smoothstep(.9, -.2, r.y);           // fainter vertical strip
-      e += 2.2 * pow(max(dot(r, normalize(vec3(-.45,.65,.62))), 0.), 90.);          // hard highlight
-      return vec3(e) * vec3(.93,.96,1.);
-    }
-    vec3 film(float ph){ return .5 + .5*cos(6.28318*(ph + vec3(0.,.33,.67))); }
-    vec3 mercury(vec2 p, float t, vec3 lift, vec2 split, float sheen){
-      vec2 w = swirl(p, t); float e = .004;
-      float h = surface(p, w, t) + lift.x, hx = surface(p+vec2(e,0.), w, t) + lift.y, hy = surface(p+vec2(0.,e), w, t) + lift.z;
-      vec3 n = normalize(vec3((h-hx)/e*.65, (h-hy)/e*.65, 1.)), v = vec3(0.,0.,-1.);
-      vec3 col = vec3(studio(reflect(v, normalize(n + vec3(split,0.)))).r, studio(reflect(v, n)).g, studio(reflect(v, normalize(n - vec3(split,0.)))).b);
-      col = mix(col, col*film(sheen*1.5 + h)*1.6, clamp(abs(sheen), 0., 1.));
-      col += pow(1. - clamp(n.z, 0., 1.), 3.) * .35;                                 // edges catch more light
-      return col * mix(.6, 1.05, smoothstep(.2, .7, h));
-    }
-    void main(){
-      vec2 scale = vec2(uAspect, 1.)*.8, p = (vUv-.5)*scale, d = vec2(.004)/scale;
-      vec3 r = vec3(texture(uRipple, vUv).r, texture(uRipple, vUv+vec2(d.x,0.)).r, texture(uRipple, vUv+vec2(0.,d.y)).r);
-      vec2 slope = vec2(r.x-r.y, r.x-r.z);
-      vec3 col = mercury(p, uTime, r*RIPPLE_AMP, slope*DISPERSION, r.x*SHEEN);
-      col *= mix(.55, 1., smoothstep(1.25, .35, length((vUv-.5)*vec2(uAspect*.8, 1.))));   // vignette
-      col *= mix(.55, 1., smoothstep(0., .45, vUv.y));                                       // darker towards the bottom
-      col = col / (1. + col*.35);
-      vec2 bend = slope*TEXT_BEND;
-      vec3 text = vec3(texture(uText, vUv+bend*1.6).a, texture(uText, vUv+bend).a, texture(uText, vUv+bend*.4).a);
-      col = mix(col, vec3(1.), text);
-      col += (hash(gl_FragCoord.xy + fract(uTime)*91.) - .5)/255.;                           // dither against banding
-      o = vec4(col, 1.);
-    }`;
-  function prog(fs){
-    const p = gl.createProgram();
-    [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, fs]].forEach(([t, src]) => { const sh = gl.createShader(t); gl.shaderSource(sh, src); gl.compileShader(sh);
-      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh)); gl.attachShader(p, sh); });
-    gl.bindAttribLocation(p, 0, 'aPos'); gl.linkProgram(p);
-    const u = {}; for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++){ const a = gl.getActiveUniform(p, i); u[a.name] = gl.getUniformLocation(p, a.name); }
-    return { p, u };
-  }
-  let sim, show;
-  try { sim = prog(SIM); show = prog(SHOW); } catch (e) { console.warn('fluid off:', e.message); return null; }
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
-  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-
-  function tex(){ const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; }
-  const SW = 320, SH = 200, state = [0, 1].map(() => {
-    const t = tex(); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG16F, SW, SH, 0, gl.RG, gl.HALF_FLOAT, null);
-    const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
-    gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); return { t, f };
-  });
-  let cur = 0;
-
-  // ---- the headline, white on transparent, laid out where the hidden h2 sits (fitted edge to edge)
-  const pic = document.createElement('canvas'), pc = pic.getContext('2d'), textTex = tex();
-  let W = 0, H = 0, ready = false;
-  function drawText(){
-    if (!W) return;
-    const k = pic.width / W;
-    pc.setTransform(1, 0, 0, 1, 0, 0); pc.clearRect(0, 0, pic.width, pic.height); pc.setTransform(k, 0, 0, k, 0, 0);
-    const txt = sec.querySelector('.big').textContent.trim().toUpperCase(), fs = parseFloat(getComputedStyle(sec.querySelector('.big')).fontSize);
-    pc.font = `700 ${fs}px Inter, system-ui, sans-serif`; if ('letterSpacing' in pc) pc.letterSpacing = (-.055*fs) + 'px';
-    pc.fillStyle = '#fff'; pc.textBaseline = 'alphabetic'; pc.textAlign = 'center';
-    pc.fillText(txt, W/2 + .0275*fs, H/2 + fs*.36);   // capitals are ~.72 of the font size tall: this centres them on the middle line   // nudge by half the last letter's negative spacing so it sits truly centred
-    gl.bindTexture(gl.TEXTURE_2D, textTex);
-    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, pic); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-    if (!ready){ ready = true; sec.classList.add('fluid'); }
-  }
-  function size(){
-    W = sec.offsetWidth; H = sec.offsetHeight; if (!W || !H) return;
-    const ratio = (devicePixelRatio || 1) > 1 ? 1 : .75;            // crz renders the metal at 0.75 px per CSS px
-    cv.width = Math.round(W*ratio); cv.height = Math.round(H*ratio);
-    pic.width = cv.width; pic.height = cv.height;
-    drawText();
-  }
-  (document.fonts ? document.fonts.load('700 64px Inter').catch(() => {}) : Promise.resolve()).then(size);
-  addEventListener('resize', () => { clearTimeout(size._t); size._t = setTimeout(size, 120); });
-
-  // ---- pointer: each simulation step presses the stretch from where it was to where it is
-  let pA = null, pB = null, moved = false;
-  addEventListener('pointermove', e => {
-    const r = cv.getBoundingClientRect(); if (!r.width) return;
-    const x = (e.clientX - r.left)/r.width, y = 1 - (e.clientY - r.top)/r.height;
-    if (x < 0 || x > 1 || y < 0 || y > 1){ pA = pB = null; return; }
-    pB = [x, y]; if (!pA) pA = pB; moved = true; sec.classList.add('stirred');
-  }, { passive:true });
-  sec.addEventListener('pointerleave', () => { pA = pB = null; });
-
-  let visible = true, t0 = performance.now(), acc = 0, last = t0, drawn = false;
-  if (!deckOn) new IntersectionObserver(es => es.forEach(en => visible = en.isIntersecting)).observe(sec);
-  function stepSim(){
-    const nxt = 1 - cur, force = moved && pA && pB ? .34 : 0, a = pA || [.5,.5], b = pB || [.5,.5];
-    gl.useProgram(sim.p); gl.bindFramebuffer(gl.FRAMEBUFFER, state[nxt].f); gl.viewport(0, 0, SW, SH);
-    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, state[cur].t); gl.uniform1i(sim.u.uState, 0);
-    gl.uniform2f(sim.u.uTexel, 1/SW, 1/SH); gl.uniform2f(sim.u.uA, a[0], a[1]); gl.uniform2f(sim.u.uB, b[0], b[1]);
-    gl.uniform1f(sim.u.uForce, force); gl.uniform1f(sim.u.uRadius, .018); gl.uniform1f(sim.u.uAspect, W/H);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    cur = nxt; if (pB) pA = pB; moved = false;
-  }
-  function frame(now){
-    requestAnimationFrame(frame);
-    const dt = Math.min(.1, (now - last)/1000); last = now;
-    if (!ready || document.hidden || !sec.offsetParent || !visible) return;
-    if (drawn && (window.FROZEN || (deckOn && typeof pos !== 'undefined' && Math.abs(pos - 2) > .98))) return;
-    drawn = true;
-    acc += dt; let n = 0; while (acc >= 1/60 && n < 4){ stepSim(); acc -= 1/60; n++; } if (n === 4) acc = 0;   // the ripples run at a steady 60 steps a second
-    gl.useProgram(show.p); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height);
-    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, state[cur].t); gl.uniform1i(show.u.uRipple, 0);
-    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, textTex); gl.uniform1i(show.u.uText, 1);
-    gl.uniform1f(show.u.uTime, (now - t0)/1000*.6 + .01); gl.uniform1f(show.u.uAspect, W/H);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  }
-  requestAnimationFrame(frame);
-  return {};
-})();
 
 /* ---------- My story, as a gallery (after the corridor in 100yearsmonet.com; built here in CSS 3D, no copied files).
    A dark corridor: panelled walls, a picture light over every frame, a strip of dark water between two wooden walkways
@@ -1910,30 +1780,199 @@ const FLUID = (() => {
    Tashi did. Each swipe walks the camera to the next frame; the mouse turns the head a little.
    The scene is laid out for a 1440×900 view and scaled to the screen. Units below are those px; the eye is at 0,0,
    y grows downwards, z grows towards the viewer (into the corridor is negative). */
+/* ---------- paper burn: the gallery's old line burns off like a sheet of paper before the next one is written.
+   The line is drawn into a canvas; a WebGL pass eats it from an ignition point along a ragged noise edge. Ahead of the edge
+   the ink browns from the heat; on the edge the letters burn with a thin flickering ember line (letters only, nothing between
+   them); behind it they char and are gone. Embers, ash flakes and a little smoke lift off the edge
+   (a 2D canvas). Only used where the WebGL gallery runs; run() returns false if it can't, and the old CSS burn is used. */
+const BURN = (() => {
+  const wrap = document.createElement('div'); wrap.className = 'g-burn'; wrap.setAttribute('aria-hidden', 'true');
+  const cv = document.createElement('canvas'), fx = document.createElement('canvas'); wrap.append(cv, fx);
+  const fc = fx.getContext('2d');
+  const tc = document.createElement('canvas'), c = tc.getContext('2d', { willReadFrequently: true });   // the ink, kept in normal memory
+  // one soft smoke puff, drawn once and stamped with drawImage
+  const puff = document.createElement('canvas'); puff.width = puff.height = 64;
+  { const pc = puff.getContext('2d'), gr = pc.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(150,140,132,1)'); gr.addColorStop(1, 'rgba(150,140,132,0)'); pc.fillStyle = gr; pc.fillRect(0, 0, 64, 64); }
+  let gl = null, tried = false, U = {}, raf = 0;
+  const VS = `#version 300 es
+    in vec2 p; out vec2 v; void main(){ v = p*.5 + .5; v.y = 1. - v.y; gl_Position = vec4(p, 0., 1.); }`;
+  const FS = `#version 300 es
+    precision highp float;
+    uniform sampler2D uTx; uniform vec2 uRes, uIg; uniform float uT, uMax, uTime, uSeed, uPad;
+    in vec2 v; out vec4 o;
+    float h(vec2 p){ return fract(sin(dot(p + uSeed, vec2(127.1, 311.7)))*43758.5453); }
+    float n2(vec2 p){ vec2 i = floor(p), f = fract(p), u = f*f*(3. - 2.*f);
+      return mix(mix(h(i), h(i + vec2(1, 0)), u.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), u.x), u.y); }
+    float fbm(vec2 p){ float s = 0., a = .5; for (int i = 0; i < 5; i++){ s += a*n2(p); p = p*2.03 + 17.; a *= .5; } return s; }
+    void main(){
+      vec2 px = v*uRes;                                   // CSS pixels, top-left origin
+      vec4 tx = texture(uTx, v);                          // premultiplied ink
+      float b = distance(px, uIg)/uMax + (fbm(px/70.)*.6 + fbm(px/22.)*.07)*.55;   // when this spot catches: a ragged but continuous edge
+      float e = b - uT;                                   // > 0 not reached yet, < 0 burnt
+      vec2 q = min(px, uRes - px); float edge = min(q.x, q.y) + (fbm(px/14.) - .5)*14.;
+      float sheet = smoothstep(2., uPad*.7, edge);        // the invisible sheet: text block plus a ragged margin
+      float flick = .84 + .16*n2(px/9. + vec2(uTime*2.2, -uTime*3.1));   // a slow, soft flicker, no shimmer
+      float alive = smoothstep(-.012, .01, e);
+      float scorch = (1. - smoothstep(0., .1, e))*step(0., e);
+      vec3 ink = mix(tx.rgb, vec3(.42, .2, .07)*tx.a, scorch*.9);
+      float charL = tx.a*(1. - alive)*(1. - smoothstep(0., .05, -e));            // letters char black for a moment
+      // the burning edge: a hot core, an orange band around it, a dull red glow, and a black char band just behind it
+      float core = exp(-pow((e + .002)/.0045, 2.))*flick;
+      float band = exp(-pow((e + .004)/.013, 2.))*(.75 + .25*flick);
+      float halo = exp(-pow(e/.05, 2.))*.16*flick;
+      float charB = smoothstep(-.045, -.008, e)*(1. - smoothstep(-.008, .0, e));
+      float on = tx.a;                                    // letters only: nothing burns in the gaps between them
+      vec3 glow = vec3(1., .78, .42)*core*1.3 + vec3(1., .36, .05)*band + vec3(.7, .12, .02)*halo;
+      vec3 c = ink*alive + vec3(.05, .03, .02)*charL + glow*on
+             + vec3(1., .45, .1)*tx.a*exp(-pow(e/.03, 2.))*.6*flick;              // ink near the edge glows
+      float a = max(max(tx.a*alive, charL*.9), charB*.55*on) + (core*.95 + band*.8 + halo*.5)*on;
+      a = clamp(a, 0., 1.); o = vec4(min(c, vec3(a)), a);
+    }`;
+  function init(){
+    if (tried) return !!gl; tried = true;
+    const g = cv.getContext('webgl2', { premultipliedAlpha: true, alpha: true, antialias: false }); if (!g) return false;
+    const sh = (t, src) => { const x = g.createShader(t); g.shaderSource(x, src); g.compileShader(x); return x; };
+    const pr = g.createProgram(); g.attachShader(pr, sh(g.VERTEX_SHADER, VS)); g.attachShader(pr, sh(g.FRAGMENT_SHADER, FS)); g.linkProgram(pr);
+    if (!g.getProgramParameter(pr, g.LINK_STATUS)){ console.warn('burn shader', g.getProgramInfoLog(pr)); return false; }
+    g.useProgram(pr);
+    g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
+    const loc = g.getAttribLocation(pr, 'p'); g.enableVertexAttribArray(loc); g.vertexAttribPointer(loc, 2, g.FLOAT, false, 0, 0);
+    g.bindTexture(g.TEXTURE_2D, g.createTexture());
+    [[g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]].forEach(([k, val]) => g.texParameteri(g.TEXTURE_2D, k, val));
+    ['uTx', 'uRes', 'uIg', 'uT', 'uMax', 'uTime', 'uSeed', 'uPad'].forEach(n => U[n] = g.getUniformLocation(pr, n));
+    gl = g; return true;
+  }
+  function run(story, dur){
+    const host = story.parentElement; if (!host || !init()) return false;
+    if (wrap.parentElement !== host) host.appendChild(wrap);
+    cancelAnimationFrame(raf);
+    const hr = host.getBoundingClientRect(), sr = story.getBoundingClientRect(), PAD = 30, UP = 160;
+    const dpr = Math.min(devicePixelRatio || 1, 1.5), w = sr.width + 2*PAD, h = sr.height + 2*PAD;
+    const x0 = sr.left - hr.left - PAD, y0 = sr.top - hr.top - PAD;
+    Object.assign(cv.style, { left: x0 + 'px', top: y0 + 'px', width: w + 'px', height: h + 'px' });
+    Object.assign(fx.style, { left: x0 + 'px', top: (y0 - UP) + 'px', width: w + 'px', height: (h + UP) + 'px' });
+    cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr); fx.width = Math.round(w*dpr); fx.height = Math.round((h + UP)*dpr);
+    // the line as ink on a transparent sheet, at the same place and size as the real text
+    tc.width = cv.width; tc.height = cv.height; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
+    const ink = (el, text, r) => { if (!text.trim() || !r.width) return; const cs = getComputedStyle(el);
+      c.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; c.fillStyle = cs.color;
+      c.letterSpacing = cs.letterSpacing === 'normal' ? '0px' : cs.letterSpacing;
+      const m = c.measureText(text), asc = m.fontBoundingBoxAscent, des = m.fontBoundingBoxDescent;
+      c.fillText(text, r.left - sr.left + PAD, r.top - sr.top + PAD + (r.height - asc - des)/2 + asc); };
+    story.querySelectorAll('.g-txt span').forEach(sp => ink(sp, sp.textContent, sp.getBoundingClientRect()));
+    const ch = story.querySelector('.g-ch'); if (ch){ const rg = document.createRange(); rg.selectNodeContents(ch); ink(ch, ch.textContent, rg.getBoundingClientRect()); }
+    const inkA = c.getImageData(0, 0, tc.width, tc.height).data, inkAt = (x, y) => inkA[(Math.floor(y*dpr)*tc.width + Math.floor(x*dpr))*4 + 3];
+    gl.viewport(0, 0, cv.width, cv.height);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, tc);
+    // it catches somewhere along the bottom edge, or low on one side
+    const r = Math.random(), ig = r < .7 ? [w*(.12 + .76*Math.random()), h + 8] : [r < .85 ? -8 : w + 8, h*(.55 + .4*Math.random())];
+    const far = Math.max(...[[0, 0], [w, 0], [0, h], [w, h]].map(([x, y]) => Math.hypot(x - ig[0], y - ig[1])));
+    gl.uniform1i(U.uTx, 0); gl.uniform2f(U.uRes, w, h); gl.uniform2f(U.uIg, ig[0], ig[1]); gl.uniform1f(U.uMax, far);
+    gl.uniform1f(U.uSeed, Math.random()*100); gl.uniform1f(U.uPad, PAD);
+    const parts = [], t0 = performance.now(), END = 1.6;   // where the edge is when it has crossed everything
+    let last = t0;
+    const frame = now => {
+      const p = Math.min(1, (now - t0)/dur), dt = Math.min(.05, (now - last)/1000); last = now;
+      const T = END*(.45*p + .55*p*p*(3 - 2*p)) - .04;    // eases in as it catches and out as the last letters go
+      gl.uniform1f(U.uT, T); gl.uniform1f(U.uTime, (now - t0)/1000);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      // embers, ash and smoke, born on the edge (its position estimated without the noise detail)
+      if (p < 1) for (let k = 0; k < 160 && parts.length < 260; k++){
+        const x = Math.random()*w, y = Math.random()*h, d = Math.hypot(x - ig[0], y - ig[1])/far + .22;
+        if (Math.abs(d - T) > .035 || inkAt(x, y) < 80) continue;   // only off the letters themselves
+        const kind = Math.random(); parts.push(kind < .62
+          ? { k: 0, x, y: y + UP, vx: (Math.random() - .5)*30, vy: -40 - Math.random()*70, life: 0, max: .5 + Math.random()*.8, s: .7 + Math.random()*1.4 }
+          : kind < .93
+          ? { k: 1, x, y: y + UP, vx: (Math.random() - .5)*24, vy: -14 - Math.random()*34, life: 0, max: 1 + Math.random()*.9, s: 1.6 + Math.random()*3.4, a: Math.random()*6.28, va: (Math.random() - .5)*6 }
+          : { k: 2, x, y: y + UP, vx: (Math.random() - .5)*10, vy: -18 - Math.random()*16, life: 0, max: 1.2 + Math.random()*.8, s: 10 + Math.random()*14 });
+      }
+      fc.setTransform(dpr, 0, 0, dpr, 0, 0); fc.clearRect(0, 0, w, h + UP);
+      for (let i = parts.length - 1; i >= 0; i--){
+        const q = parts[i]; q.life += dt; if (q.life >= q.max){ parts.splice(i, 1); continue; }
+        const f = q.life/q.max, tt = (now - t0)/1000;
+        q.vx += Math.sin(tt*3 + q.y*.05)*12*dt; q.x += q.vx*dt; q.y += q.vy*dt;
+        if (q.k === 0){          // ember: a hot point that cools from yellow to red as it rises
+          fc.globalCompositeOperation = 'lighter';
+          fc.fillStyle = `rgba(255,${Math.round(200 - 150*f)},${Math.round(90 - 80*f)},${(1 - f)*(.75 + .25*Math.sin(q.life*14 + q.x))})`;
+          fc.beginPath(); fc.arc(q.x, q.y, q.s*(1 - f*.5), 0, 6.283); fc.fill();
+        } else if (q.k === 1){   // ash flake: a curled scrap, glowing at first, then grey, tumbling
+          q.a += q.va*dt; fc.globalCompositeOperation = 'source-over';
+          fc.save(); fc.translate(q.x, q.y); fc.rotate(q.a); fc.scale(1, .45 + .55*Math.abs(Math.sin(q.a*1.7)));
+          const glow = Math.max(0, 1 - f*4);
+          fc.fillStyle = `rgba(${Math.round(70 + 170*glow)},${Math.round(64 + 50*glow)},${Math.round(58 - 30*glow)},${.75*(1 - f)})`;
+          fc.beginPath(); fc.moveTo(-q.s, -q.s*.4); fc.lineTo(q.s*.2, -q.s*.6); fc.lineTo(q.s, q.s*.1); fc.lineTo(-q.s*.3, q.s*.6); fc.closePath(); fc.fill();
+          fc.restore();
+        } else {                 // smoke: a soft grey puff that grows and fades
+          fc.globalCompositeOperation = 'source-over';
+          const rad = q.s*(1 + f*1.6); fc.globalAlpha = .07*(1 - f); fc.drawImage(puff, q.x - rad, q.y - rad, rad*2, rad*2); fc.globalAlpha = 1;
+        }
+      }
+      if (p < 1 || parts.length) raf = requestAnimationFrame(frame);
+      else { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); fc.clearRect(0, 0, w, h + UP); }
+    };
+    frame(t0);                                            // first frame now, so there's no gap when the real text hides
+    return true;
+  }
+  // build the shader before the first burn, so that burn doesn't stall while it compiles
+  const warm = () => { if (init()){ gl.viewport(0, 0, 1, 1); gl.uniform1f(gl.getUniformLocation(gl.getParameter(gl.CURRENT_PROGRAM), 'uT'), -1); gl.drawArrays(gl.TRIANGLES, 0, 3); } };
+  (window.requestIdleCallback || setTimeout)(warm, { timeout: 4000 });
+  return { run };
+})();
+
 const GALLERY = (() => {
   const sec = document.getElementById('gallery'); if (!sec) return null;
   // Tashi's Photoshop pieces, from the old portfolio (public/N.jpg on main); cap = the caption it had there.
   // was: TODO(Tashi): your Photoshop pictures. Put a path in img (e.g. 'assets/ps-2020.jpg'); until then the frame shows "Photoshop work".
   const M = [
-    { y:2020, title:'Finished high school',                          img:'assets/ps/ps-10.jpg', cap:'Photo Blending', w:390, h:500 },
-    { y:2024, title:'College of Science and Technology · BE in IT',   img:'assets/ps/ps-1.jpg', cap:'MARVELous', w:600, h:430 },
-    { y:2024, title:'ACM Student Chapter MIS',                       img:'assets/ps/ps-9.jpg', cap:'Imagination Running Wild', w:390, h:500 },
-    { y:2024, title:'Communify, my fourth-year project',             img:'assets/ps/ps-6.jpg', cap:'Not My Best Work', w:600, h:430 },
-    { y:2025, title:'Pothole Detection with YOLOv5',                 img:'assets/ps/ps-13.jpg', cap:'August', w:390, h:500 },
-    { y:2025, title:'Joined SELISE as a business analyst',           img:'assets/ps/ps-12.jpg', cap:'Aesthetic', w:600, h:430 },
+    { y:2020, title:'Finished high school',                          img:'assets/ps/ps-10.jpg', cap:'The First One', w:390, h:500,
+      note:"My first piece in Photoshop: two images, blended into one. I was hella proud of it, right up until I saw what other people were making. Next to theirs, it was a doodle." },
+    { y:2024, title:'College of Science and Technology · BE in IT',   img:'assets/ps/ps-1.jpg', cap:'MARVELous', w:600, h:430,
+      note:"I liked this one so much I kept it as my wallpaper for a few months. AI was big then, so having a wallpaper that was unique to me felt cool. I think I was in college at the time, being as unhealthy as I possibly could." },
+    { y:2024, title:'ACM Student Chapter MIS',                       img:'assets/ps/ps-9.jpg', cap:'Imagination Running Wild', w:390, h:500,
+      proj:{ desc:'Web-based system for managing ACM chapter activities including member registration, event tracking, and reporting. Built as a collaborative team project.', tech:['Next.js','MongoDB','GitHub','Figma'], link:'https://github.com/suzWaks/RUB-ACM-MIS'},
+      note:"I made this after watching a YouTube video of someone bringing things to life in Photoshop. I thought, man, I can do that too. Sadly, I'd say I managed about one percent of it." },
+    { y:2024, title:'Communify, my fourth-year project',             img:'assets/ps/ps-6.jpg', cap:'Not My Best Work', w:600, h:430,
+      proj:{ desc:'A smart communication app for speech-impaired individuals in Bhutan. Features text-to-speech, symbol-based communication, and supports Dzongkha and English.', tech:['React Native','MongoDB','Flask','NLP'], link:'https://github.com/TashiKP/Communify' },
+      note:"Honestly, I thought it looked weird. But I put the time in, and this place was never meant to show off. It's here to show me." },
+    { y:2025, title:'Pothole Detection with YOLOv5',                 img:'assets/ps/ps-13.jpg', cap:'August', w:390, h:500,
+      proj:{ desc:'YOLOv5-based model trained on 665 labeled images to detect potholes in road images. Trained for 100 epochs with a batch size of 8 using a single class annotation.', tech:['YOLOv5','Python','RStudio'], link:'https://github.com/TashiKP/YoloV5-PotHole-Detection' },
+      note:"Meet August, my girlfriend's dog. Pretty nice, if I say so myself, even if I turned a good boy into a wild desert animal." },
+    { y:2025, title:'Joined SELISE as a business analyst',           img:'assets/ps/ps-12.jpg', cap:'Dochula', w:600, h:430,
+      note:"Made during my anime-and-sad-music phase. Dochula, I decided, needed cherry blossoms. To be fair, it did." },
     { y:2026, title:'Still here',                                    img:'assets/ps/ps-7.jpg', cap:'Portal to Nowhere', arch:true },
   ];
-  // The journey, told one line per frame as you walk. Draft wording from known facts only; Tashi to rewrite.
+  // The journey, told one line per frame as you walk. Tashi's own words (settled 2026-12-17); change only on Tashi's say-so.
   const J = [
-    'I finished high school. This is where the road starts.',
-    'I graduated from the College of Science and Technology with a BE in Information Technology.',
-    'I worked on the management system for the RUB ACM Student Chapter.',
-    'Communify, my fourth-year project: a communication app for speech-impaired people in Bhutan.',
-    'Pothole Detection: teaching YOLOv5 to find potholes in pictures of the road.',
-    'I joined SELISE as a business analyst.',
+    "I've always been drawn to Photoshop, to making things that don't really exist. Hence the pictures on these walls.",   // Tashi's words
+    'Now, of course, AI does it better and faster. Fair enough.',   // Tashi's words
+    "I went to college for IT, but honestly, I've always just been into tech.",   // Tashi's words
+    "Now I'm into AI: using it to do things I never could on my own.",   // Tashi's words
+    "I like to read when I get the time. Mostly I don't.",   // Tashi's words
+    "By day, I'm a business analyst and UX designer at SELISE. By night, still building things.",   // Tashi's words
     'Still here, and still building.',
   ];
   const ROMAN = ['I','II','III','IV','V','VI','VII'];
+  // the rest of Tashi's Photoshop pieces from the old portfolio (public/N.jpg on 648536f, captions from components/photoshop.tsx).
+  // gallery3d.js hangs six facing the story paintings and the last two as a pair before the door.
+  const X = [
+    { img:'assets/ps/ps-3.jpg',  cap:'Rick in Bhutan',
+      note:"Rick and Morty was my show back then. I've always been into comedy, and I'll admit my humour is a bit weird. Look closely, and you'll see Rick is running from something." },
+    { img:'assets/ps/ps-4.jpg',  cap:'What if?',
+      note:"I think I made this when freelancing was all anyone talked about. You'd see ads left and right about trading, freelancing and being a millionaire by 18. Of course, I was one of its victims." },
+    { img:'assets/ps/ps-5.jpg',  cap:'Something Normal',
+      note:"My first time making something normal, something that could actually happen in real life. It was also the first time I used a tool to edit an image, and the first time I realised all my practice had been for nothing." },
+    { img:'assets/ps/ps-8.jpg',  cap:'The Dzong on an Island',
+      note:"I still think it looks pretty nice. It was meant to be my wallpaper for decades. Then I got the size wrong, and on screen it looked like a potato." },
+    { img:'assets/ps/ps-11.jpg', cap:'The Takin with Glowing Horns',
+      note:"Bhutan's national animal, and my old nemesis. On a family trip to the zoo, I was carrying leaves for a three-legged deer I'd grown fond of, when a takin came out of nowhere and tried to shove me with its horns." },
+    { img:'assets/ps/ps-2.jpg',  cap:'The Dzong by a River of Fire',
+      note:"Not AI generated, I promise. AI image tools were common by then, and this is exactly what they'd spit out. Unless I'm the AI, and we're in a matrix." },
+    { img:'assets/ps/ps-7.jpg',  cap:'Portal to Nowhere',
+      note:"Pure boredom. It had been ages since I last opened Photoshop, so I made this to see if I still remembered how." },
+    { img:'assets/ps/ps-14.jpg', cap:'Wallpaper',
+      note:"Wallpaper, take two. The first attempt looked like a potato on screen. This one, I think, I got right." },
+  ];
   const N = M.length, HALF = 620, FLOOR = 300, CEIL = -620, NEAR = 900, Z0 = -1500, STEP = 650;
   const END = Z0 - (N - 2)*STEP - 1800;                       // the back wall with the arch
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1959,7 +1998,7 @@ const GALLERY = (() => {
   const A = F[N - 1];
   html += `<div class="g-arch" style="transform:translate3d(-330px,${FLOOR - 820}px,${END + 2}px)">${pic(A)}</div>`;
   html += `<div class="g-arch g-refl" style="transform:translate3d(-330px,${FLOOR + 820}px,${END + 2}px) scaleY(-1)">${pic(A)}</div>`;
-  html += `<div class="g-lab arch" data-i="${N - 1}" style="transform:translate3d(-330px,${FLOOR - 900}px,${END + 40}px)"><small>${A.y}</small><span>${A.title}</span></div>`;
+  html += `<div class="g-lab arch" data-i="${N - 1}" style="transform:translate3d(-330px,${FLOOR - 900}px,${END + 40}px)"><span>${A.title}</span></div>`;
   F.forEach(f => {
     if (f.arch) return;
     const washX = f.side < 0 ? -HALF + 1 : HALF - 1, washZ = f.side < 0 ? f.zFar + f.w + 160 : f.zFar - 160;
@@ -1968,7 +2007,7 @@ const GALLERY = (() => {
     // its reflection: a soft gold streak lying on the water by the walkway, broken up by ripples
     html += `<div class="g-glint" data-zf="${f.zFar}" style="width:${f.w}px;height:${Math.round(f.h*.9)}px;transform:${f.side < 0 ? `translate3d(${-HALF + 175}px,${FLOOR + 14}px,${f.zFar + f.w}px) rotateY(90deg)` : `translate3d(${HALF - 175}px,${FLOOR + 14}px,${f.zFar}px) rotateY(-90deg)`}"></div>`;
     // the faint label floats off the wall, facing down the corridor, on the open side of the frame
-    html += `<div class="g-lab ${f.side < 0 ? 'l' : 'r'}" data-i="${f.i}" data-zf="${f.zc + 120}" style="transform:translate3d(${f.side < 0 ? -HALF + 240 : HALF - 240 - 340}px,${f.top - 40}px,${f.zc + 120}px)"><small>${f.y}</small><span>${f.title}</span></div>`;
+    html += `<div class="g-lab ${f.side < 0 ? 'l' : 'r'}" data-i="${f.i}" data-zf="${f.zc + 120}" style="transform:translate3d(${f.side < 0 ? -HALF + 240 : HALF - 240 - 340}px,${f.top - 40}px,${f.zc + 120}px)"><span>${f.title}</span></div>`;
   });
   sec.innerHTML = `
     <div class="g-view" aria-hidden="true"><div class="g-cam">${html}</div></div>
@@ -1976,7 +2015,7 @@ const GALLERY = (() => {
     <div class="g-story" aria-live="polite"><p class="g-ch"></p><p class="g-txt"></p></div>
     <header class="g-hud"><p class="g-kick">Gallery</p><p class="g-year" aria-live="polite"></p><p class="g-count"></p></header>
 
-    <ol class="sr-only">${M.map(m => `<li>${m.y}: ${m.title}${m.cap ? ` (Photoshop piece: ${m.cap})` : ''}</li>`).join('')}</ol>`;
+    <ol class="sr-only">${M.map(m => `<li>${m.title}${m.cap ? ` (Photoshop piece: ${m.cap})` : ''}</li>`).join('')}</ol>`;
 
   const view = sec.querySelector('.g-view'), cam = sec.querySelector('.g-cam'), labs = [...sec.querySelectorAll('.g-lab')];
   // CSS 3D does not cull: anything behind the eye is drawn huge and mirrored, so hide what is behind the camera
@@ -1995,25 +2034,31 @@ const GALLERY = (() => {
     // then the new one is put in and lights word by word (gallery3d.js lights it, timed from api.swapAt)
     const story = sec.querySelector('.g-story'), ch = sec.querySelector('.g-ch'), tx = sec.querySelector('.g-txt');
     const write = () => {
-      story.classList.remove('burn');
-      ch.textContent = `${ROMAN[cur]} · ${M[cur].y}`;
+      story.classList.remove('burn', 'burning'); swapPending = false;
+      ch.textContent = '';   // no years and no numbering (Tashi): only the line itself shows
       tx.innerHTML = J[cur].split(' ').map((w, k) => `<span style="--k:${k};--b:${(((k*7) % 5)*.05 + k*.025).toFixed(3)}">${w}</span>`).join(' ');
       ch.classList.remove('in'); tx.classList.remove('in'); void tx.offsetWidth; ch.classList.add('in'); tx.classList.add('in');
       api.swapAt = performance.now();
     };
     const token = ++swapToken;
-    if (sec.classList.contains('gl-on') && tx.children.length && !matchMedia('(prefers-reduced-motion: reduce)').matches){
-      story.classList.add('burn'); setTimeout(() => { if (token === swapToken) write(); }, 1250);
+    if (swapPending){
+      // a burn is already eating the old line: don't burn that same line a second time; when this burn ends, write the
+      // line for wherever you are now
+      clearTimeout(swapTimer); swapTimer = setTimeout(() => { if (token === swapToken) write(); }, Math.max(0, swapDue - performance.now()));
+    } else if (sec.classList.contains('gl-on') && tx.children.length && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+      const paper = typeof BURN !== 'undefined' && BURN.run(story, 1500);   // paper burn; the CSS word-burn if WebGL2 isn't there
+      const delay = paper ? 1600 : 1250; swapPending = true; swapDue = performance.now() + delay;
+      story.classList.add(paper ? 'burning' : 'burn'); swapTimer = setTimeout(() => { if (token === swapToken) write(); }, delay);
     } else write();
   }
-  let swapToken = 0;
-  const api = { go, M, get cur(){ return cur; }, onEnter: null, swapAt: 0, walking: false };
+  let swapToken = 0, swapPending = false, swapDue = 0, swapTimer = 0;
+  const api = { go, M, X, get cur(){ return cur; }, onEnter: null, swapAt: 0, walking: false, intro: false, skipIntro: null, focus: false, unfocus: null };
   go(0);
   addEventListener('pointermove', e => { lookT = [e.clientX/innerWidth - .5, e.clientY/innerHeight - .5]; }, { passive:true });
   (function frame(){
     rafS(frame);
     if (!sec.offsetParent || sec.classList.contains('gl-on')) return;   // the WebGL gallery draws instead
-    if (deckOn && typeof pos !== 'undefined' && Math.abs(pos - 3) > 1.2) return;
+    if (deckOn && typeof pos !== 'undefined' && Math.abs(pos - GI) > 1.2) return;
     const t = F[cur].stop, k = still ? 1 : .045;
     c.x += (t.x - c.x)*k; c.z += (t.z - c.z)*k; c.yaw += (t.yaw - c.yaw)*k;
     look[0] += (lookT[0] - look[0])*.05; look[1] += (lookT[1] - look[1])*.05;
@@ -2022,7 +2067,7 @@ const GALLERY = (() => {
     cam.style.transform = `rotateX(${(-look[1]*3).toFixed(3)}deg) rotateY(${(c.yaw + look[0]*7).toFixed(3)}deg) translate3d(${(-c.x).toFixed(1)}px,0,${(-c.z).toFixed(1)}px)`;
   })();
 
-  // ---- wide screens: the gallery is screen 3; each swipe walks to the next frame, and only past the first or last one
+  // ---- wide screens: the gallery is screen GI; each swipe walks to the next frame, and only past the first or last one
   //      does the swipe leave the gallery
   const GALLERY_ENTER = () => { if (typeof window.GALLERY?.onEnter === 'function') window.GALLERY.onEnter(); };
   // Each swipe belongs to exactly one owner: either the gallery (one step per swipe, every event of it eaten, coasting included)
@@ -2038,23 +2083,27 @@ const GALLERY = (() => {
       const eat = () => { e.preventDefault(); e.stopPropagation(); };
       if (mode === 'eat') return eat();
       if (mode === 'pass') return;
-      const inG = deckOn && done && Math.round(target) === 3;
+      const inG = deckOn && done && Math.round(target) === GI;
       if (!inG){
         if (Math.abs(dy) < 2) return;
-        if (dy > 0 && at(2)){ go(0); c = { ...F[0].stop, z: F[0].stop.z + 900 }; GALLERY_ENTER(); }   // walk in from the entrance
-        if (dy < 0 && at(4)) go(N - 1);
+        if (dy > 0 && at(GI - 1)){ go(0); c = { ...F[0].stop, z: F[0].stop.z + 900 }; GALLERY_ENTER(); }   // walk in from the entrance
+        if (dy < 0 && at(GI + 1)) go(N - 1);
         mode = 'pass'; return;
       }
       if (Math.abs(dy) < 2) return eat();                                 // too small to tell yet: hold it, don't let the page pan
+      if (api.intro){ eat(); mode = 'eat'; api.skipIntro?.(); return; }     // during the warm-up a swipe only skips it
+      if (api.focus){ eat(); mode = 'eat'; api.unfocus?.(); return; }       // with a painting open, a swipe only closes it
       const s = Math.sign(dy), leaving = (s > 0 && cur === N - 1) || (s < 0 && cur === 0);
-      if (leaving && Math.abs(pos - 3) < .03){ mode = 'pass'; return; }  // past the first or last picture: the page scroller takes the swipe
+      if (leaving && Math.abs(pos - GI) < .03){ mode = 'pass'; return; }  // past the first or last picture: the page scroller takes the swipe
       eat(); mode = 'eat'; if (!leaving && !api.walking) go(cur + s);
     }, { passive:false, capture:true });
     addEventListener('keydown', e => {
       if (e.shiftKey) return;
       const dn = ['ArrowDown','PageDown',' ','ArrowRight'].includes(e.key), upk = ['ArrowUp','PageUp','ArrowLeft'].includes(e.key);
-      if (dn && at(2)){ go(0); GALLERY_ENTER(); } if (upk && at(4)) go(N - 1);
-      if (at(3) && ((dn && cur < N - 1) || (upk && cur > 0))){ e.preventDefault(); e.stopImmediatePropagation(); if (!api.walking) go(cur + (dn ? 1 : -1)); }
+      if (dn && at(GI - 1)){ go(0); GALLERY_ENTER(); } if (upk && at(GI + 1)) go(N - 1);
+      if (at(GI) && api.intro && (dn || upk)){ e.preventDefault(); e.stopImmediatePropagation(); api.skipIntro?.(); return; }
+      if (at(GI) && api.focus && (dn || upk)){ e.preventDefault(); e.stopImmediatePropagation(); api.unfocus?.(); return; }
+      if (at(GI) && ((dn && cur < N - 1) || (upk && cur > 0))){ e.preventDefault(); e.stopImmediatePropagation(); if (!api.walking) go(cur + (dn ? 1 : -1)); }
     }, { capture:true });
   } else {
     // ---- phones: a tall section with the gallery pinned; the scroll position picks the frame
@@ -2065,6 +2114,10 @@ const GALLERY = (() => {
   return api;
 })();
 window.GALLERY = GALLERY;
+if (!deckOn){   // phones: "What I do" goes dark as it scrolls away into the gallery
+  const ins = $('#inside'), dark = () => { if (!ins) return; const r = ins.getBoundingClientRect(); ins.style.setProperty('--dark', clamp((innerHeight - r.bottom)/(innerHeight*.7)).toFixed(3)); };
+  addEventListener('scroll', dark, { passive:true }); dark();
+}
 
 /* ---------- bands: two crossing strips drifting in opposite directions.
    Reference (registix.com, 1440 wide): 96 px/s each way; a scroll flips both directions; each strip also slides up to 144 px with the scroll. */
