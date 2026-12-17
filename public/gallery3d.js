@@ -637,6 +637,10 @@ function start(){
   // ---- look closer: hovering a painting brightens its lamp; a click glides the camera square in front of it and shows
   //      a museum wall label beside it. Esc, the label's Back button, a click off the painting or a scroll goes back.
   let focusK = -1, showK = 0, hoverK = -1, fa = 0;
+  // every glide (walk → painting, painting → painting, painting → walk) starts from a frozen snapshot of the camera and takes longer the farther it goes
+  const gFrom = { p: new THREE.Vector3(), rx: 0, ry: 0 }, gTo = { p: new THREE.Vector3(), rx: 0, ry: 0 }; let gP = 1, gD = 1.2;
+  const glideStart = (dist, inward) => { gFrom.p.copy(camera.position); gFrom.rx = camera.rotation.x; gFrom.ry = camera.rotation.y;
+    gP = 0; gD = inward ? Math.min(3.4, Math.max(1.2, 1.05 + dist*.06)) : Math.min(3.0, Math.max(1.0, .9 + dist*.055)); };
   const pray = new THREE.Raycaster(), pndc = new THREE.Vector2();
   const GIx = () => typeof GI !== 'undefined' ? GI : 2;
   const isDeck = () => typeof deckOn !== 'undefined' && deckOn;
@@ -708,10 +712,21 @@ function start(){
     wlabel.innerHTML = `<h3>${esc(m.cap || 'Untitled')}</h3>${m.note ? `<p class="gl-note">${esc(m.note)}</p>` : ''}
       <button type="button" class="gl-back">← Back <kbd>Esc</kbd></button>`;
     wlabel.querySelector('.gl-back').addEventListener('click', ev => { ev.stopPropagation(); unfocus(); }); }
+  // close-up: stand square in front of painting k (framing it with its wall text on wide screens)
+  function focusPose(k, out){
+    const f = FA[k], sd = f.side, tn = Math.tan(camera.fov*Math.PI/360), asp = camera.aspect, wide = asp >= 1;
+    let D, sh = 0, cy = 0;
+    if (wide && wallLabel){
+      const left = -(f.w/2 + FRW), right = f.w/2 + FRW + PGAP + PW, top = f.h/2 + FRW, bot = Math.min(-f.h/2 - FRW, f.h/2 - plH - .02);
+      D = Math.max((top - bot)/(.74*2*tn), (right - left)/(.86*2*tn*asp)); sh = (left + right)/2; cy = (top + bot)/2;
+    } else D = Math.max((f.h + .45)/(.6*2*tn), (f.w + .45)/((wide ? .55 : .86)*2*tn*asp));
+    D = Math.min(HW + 2.5, D);
+    out.p.set(sd*(HW - D), FC + cy, f.z + sd*sh); out.rx = 0; out.ry = sd < 0 ? Math.PI/2 : -Math.PI/2; return out;
+  }
   function focusOn(k){ if (k === focusK) return; fill(k); wallLabel = camera.aspect >= 1; sec.classList.toggle('wall-label', wallLabel);
     if (wallLabel){ plOn = 0; drawPlacard(k); }
-    focusK = showK = k; G.focus = true; sec.classList.add('focus'); sec.style.cursor = ''; }
-  function unfocus(){ if (focusK < 0) return; focusK = -1; G.focus = false; sec.classList.remove('focus'); }
+    focusK = showK = k; focusPose(k, gTo); glideStart(camera.position.distanceTo(gTo.p), true); G.focus = true; sec.classList.add('focus'); sec.style.cursor = ''; }
+  function unfocus(){ if (focusK < 0) return; glideStart(Math.abs(camera.position.z - cam.z) + Math.abs(camera.position.x), false); focusK = -1; G.focus = false; sec.classList.remove('focus'); }
   G.focus = false; G.unfocus = unfocus;
   addEventListener('click', e => { if (!live() || e.target.closest('.g-label, a, button, #pager, #ovbtn')) return;
     if (focusK >= 0 && wallLabel){ const hp = hitPlacard(e); if (hp){ if (hp.link && FA[focusK].m.proj) window.open(FA[focusK].m.proj.link, '_blank', 'noopener'); return; } }
@@ -783,18 +798,13 @@ function start(){
     const lx = cam.look[0], turn = lx*.32 + Math.sign(lx)*Math.pow(ease((Math.abs(lx) - .15)/.35), 1.4)*.82;
     let px = lx*.25, py = EYE + Math.sin(t*.7)*.01, pz = cam.z, rx = .061 - cam.look[1]*.12, ry = cam.yaw - turn;
     // close-up: glide to stand square in front of the painting, which sits a little left of centre to leave room for the label
-    const ft = focusK >= 0 ? 1 : 0; fa = ft > fa ? Math.min(1, fa + dt/1.2) : Math.max(0, fa - dt/1.0);
-    if (fa > 0){
-      const f = FA[showK], sd = f.side, tn = Math.tan(camera.fov*Math.PI/360), asp = camera.aspect, wide = asp >= 1;
-      let D, sh = 0, cy = 0;
-      if (wide && wallLabel){   // frame the painting and its wall placard together, centred
-        const left = -(f.w/2 + FRW), right = f.w/2 + FRW + PGAP + PW, top = f.h/2 + FRW, bot = Math.min(-f.h/2 - FRW, f.h/2 - plH - .02);
-        D = Math.max((top - bot)/(.74*2*tn), (right - left)/(.86*2*tn*asp)); sh = (left + right)/2; cy = (top + bot)/2;
-      } else D = Math.max((f.h + .45)/(.6*2*tn), (f.w + .45)/((wide ? .55 : .86)*2*tn*asp));
-      D = Math.min(HW + 2.5, D); const e2 = fa*fa*(3 - 2*fa);
-      px += (sd*(HW - D) - px)*e2; py += (FC + cy - py)*e2; pz += (f.z + sd*sh - pz)*e2;
-      rx += (0 - rx)*e2; ry += ((sd < 0 ? Math.PI/2 : -Math.PI/2) - ry)*e2;
-    }
+    // the walk pose (px…ry) is where the camera would be with nothing open; a glide blends from the snapshot toward the walk pose or a painting
+    if (focusK >= 0) focusPose(showK, gTo); else { gTo.p.set(px, py, pz); gTo.rx = rx; gTo.ry = ry; }
+    if (gP < 1){ gP = Math.min(1, gP + dt/gD); const e2 = gP*gP*(3 - 2*gP);
+      px = gFrom.p.x + (gTo.p.x - gFrom.p.x)*e2; py = gFrom.p.y + (gTo.p.y - gFrom.p.y)*e2; pz = gFrom.p.z + (gTo.p.z - gFrom.p.z)*e2;
+      rx = gFrom.rx + (gTo.rx - gFrom.rx)*e2; ry = gFrom.ry + (gTo.ry - gFrom.ry)*e2;
+      fa = focusK >= 0 ? e2 : 1 - e2;
+    } else { fa = focusK >= 0 ? 1 : 0; if (focusK >= 0){ px = gTo.p.x; py = gTo.p.y; pz = gTo.p.z; rx = gTo.rx; ry = gTo.ry; } }
     camera.position.set(px, py, pz);
     camera.rotation.set(rx, ry, 0, 'YXZ');
     { const want = focusK >= 0 && wallLabel && fa > .8 ? 1 : 0; plOn += (want - plOn)*(1 - Math.exp(-dt*(want ? 5 : 9)));
