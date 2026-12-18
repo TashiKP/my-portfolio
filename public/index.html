@@ -422,11 +422,11 @@ body.deck .wscr{display:grid;place-items:center}
 .wscr .kick2{position:absolute;left:7vw;top:10vh}
 .wscr .count{position:absolute;right:7vw;top:10vh;font:500 13px "JetBrains Mono",monospace;color:var(--mute)}
 /* the section */
-#wsec{position:absolute;border:calc(3px/var(--s)) solid #fff;border-radius:calc(8px/var(--s));background:#e1e4ea;opacity:0;transition:opacity .4s;pointer-events:none}
-#wsec .spill{position:absolute;left:0;bottom:100%;margin-bottom:calc(10px/var(--s));background:#fff;border:calc(1px/var(--s)) solid #d5d5d5;border-radius:calc(6px/var(--s));padding:calc(5px/var(--s)) calc(9px/var(--s));font:500 calc(13px/var(--s)) Inter,system-ui,sans-serif;color:#111;white-space:nowrap}
+#world .wsec{position:absolute;border:calc(3px/var(--s)) solid #fff;border-radius:calc(8px/var(--s));background:#e1e4ea;opacity:0;transition:opacity .4s;pointer-events:none}
+#world .wsec .spill{position:absolute;left:0;bottom:100%;margin-bottom:calc(10px/var(--s));background:#fff;border:calc(1px/var(--s)) solid #d5d5d5;border-radius:calc(6px/var(--s));padding:calc(5px/var(--s)) calc(9px/var(--s));font:500 calc(13px/var(--s)) Inter,system-ui,sans-serif;color:#111;white-space:nowrap}
 .wlab{position:absolute;top:0;transform:translateY(-100%);padding-bottom:calc(6px/var(--s));font:400 calc(12px/var(--s)) Inter,system-ui,sans-serif;color:#8a8a8a;white-space:nowrap;opacity:0;transition:opacity .3s,color .3s;pointer-events:none}
 .wlab.sel{color:#0D99FF}
-body.zoom #wsec,body.zoom .wlab{opacity:1}
+body.zoom .wsec,body.zoom .wlab{opacity:1}
 /* Figma view: frames are stills, so CSS animations pause too */
 body.zoom .scr, body.zoom .scr *, body.ov .scr, body.ov .scr *{animation-play-state:paused!important}
 body.deck.final #section{display:none}
@@ -595,6 +595,41 @@ body.deck #gallery{position:absolute!important;height:100vh;background:#05070d!i
 #gallery .g-txt{margin:0;font:300 clamp(26px,2.3vw,38px)/1.18 "Cormorant Garamond",Georgia,serif;color:var(--cream);text-wrap:pretty}
 #gallery .g-txt span{display:inline-block;opacity:0;filter:blur(6px);transform:translateY(.35em)}
 #gallery .g-gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+#field{position:relative;height:100vh;overflow:hidden;background:#efe9f8}
+#field .f-gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+#field .f-white{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:2}
+/* project cards: they come up out of the haze one by one once the camera has settled on the field (field3d.js adds .settled) */
+#field .f-proj{position:absolute;left:0;right:0;bottom:clamp(22px,5.5vh,60px);z-index:3;display:grid;grid-template-columns:repeat(3,minmax(0,320px));justify-content:center;gap:clamp(14px,1.8vw,28px);padding:0 24px;margin:0;list-style:none;pointer-events:none}
+#field .f-card{position:relative;display:flex;flex-direction:column;padding:24px 24px 20px;border-radius:18px;color:#2b2240;
+  background:linear-gradient(165deg,rgba(255,255,255,.62),rgba(240,232,252,.38) 60%,rgba(232,222,250,.34));
+  border:1px solid rgba(255,255,255,.75);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 18px 40px -22px rgba(74,52,120,.45);
+  -webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);
+  opacity:0;transform:translateY(18px);filter:blur(10px);visibility:hidden;
+  transition:opacity .9s cubic-bezier(.16,1,.3,1),transform .9s cubic-bezier(.16,1,.3,1),filter .9s cubic-bezier(.16,1,.3,1),background-color .35s,visibility 0s linear .9s;pointer-events:none}
+#field.settled .f-card{opacity:1;transform:none;filter:none;visibility:visible;pointer-events:auto;
+  transition:opacity .9s cubic-bezier(.16,1,.3,1),transform .9s cubic-bezier(.16,1,.3,1),filter .9s cubic-bezier(.16,1,.3,1),box-shadow .35s,visibility 0s}
+#field.settled .f-card:nth-child(2){transition-delay:.18s}
+#field.settled .f-card:nth-child(3){transition-delay:.36s}
+#field.settled .f-card:hover{transform:translateY(-4px);box-shadow:inset 0 1px 0 #fff,0 26px 50px -24px rgba(74,52,120,.55);transition-delay:0s}
+#field .f-card h3{margin:0 0 10px;font:500 clamp(24px,1.9vw,30px)/1.05 "Cormorant Garamond",Georgia,serif;letter-spacing:-.01em;color:#21183a;text-wrap:balance}
+#field .f-card p.f-desc{margin:0 0 16px;font:400 13.5px/1.55 "Space Grotesk",system-ui,sans-serif;color:#433858;text-wrap:pretty}
+#field .f-tech{display:flex;flex-wrap:wrap;gap:4px 0;margin:0 0 18px;padding:0;list-style:none;font:500 12px/1.3 "Space Grotesk",system-ui,sans-serif;color:#6a5690}
+#field .f-tech li+li::before{content:"";display:inline-block;width:3px;height:3px;margin:0 9px 2px;border-radius:50%;background:#b3a2d4;vertical-align:middle}
+#field .f-card a{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:7px;font:500 13.5px/1 "Space Grotesk",system-ui,sans-serif;color:#46297f;text-decoration:none;padding:9px 14px 9px 15px;border-radius:99px;background:rgba(255,255,255,.6);border:1px solid rgba(70,41,127,.14);transition:background-color .25s,border-color .25s}
+#field .f-card a svg{width:13px;height:13px;transition:transform .35s cubic-bezier(.16,1,.3,1)}
+#field .f-card:hover a{background:#fff;border-color:rgba(70,41,127,.28)}
+#field .f-card:hover a svg{transform:translate(2px,-2px)}
+#field .f-card a::after{content:"";position:absolute;inset:0;border-radius:18px}   /* the whole card is the link's click area */
+#field .f-card a:focus-visible{outline:none}
+#field .f-card:has(a:focus-visible){outline:2px solid #46297f;outline-offset:4px}
+#field ::selection{background:#d9c9f5;color:#21183a}
+@media (max-width:760px){
+  #field .f-proj{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:84%;justify-content:start;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 8% 4px;scrollbar-width:none}
+  #field .f-proj::-webkit-scrollbar{display:none}
+  #field .f-card{scroll-snap-align:center;padding:20px 20px 18px}
+}
+@media (prefers-reduced-motion:reduce){#field .f-card,#field.settled .f-card{transform:none;filter:none;transition:opacity .4s,visibility 0s}#field.settled .f-card:hover{transform:none}}
+#gallery .g-white{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:60}
 /* warm-up (gallery3d.js): a title in the dark while the lamps come on; the rest of the gallery's text waits */
 #gallery .g-intro{position:absolute;left:0;right:0;top:50%;translate:0 -50%;margin:0;text-align:center;pointer-events:none;z-index:3;
   font:300 clamp(34px,3.6vw,58px)/1 "Cormorant Garamond",Georgia,serif;letter-spacing:.01em;color:var(--cream);opacity:0;filter:blur(8px);transition:opacity 1s ease,filter 1s ease}
@@ -814,6 +849,21 @@ window.LOADER = (() => {
 
 <!-- My story as a gallery (built by GALLERY in the script) -->
 <div class="g-track"><section id="gallery" aria-label="My story, a gallery of years"></section></div>
+
+<!-- Beyond the gallery door: clouds, then a field (drawn by field3d.js) -->
+<section id="field" aria-label="Beyond the door: clouds, then a field, and my projects">
+  <ul class="f-proj" aria-label="Projects">
+    <li class="f-card"><h3>Pothole Detection Model</h3><p class="f-desc">YOLOv5-based model trained on 665 labeled images to detect potholes in road images. Trained for 100 epochs with a batch size of 8 using a single class annotation.</p>
+      <ul class="f-tech" aria-label="Built with"><li>YOLOv5</li><li>Python</li><li>RStudio</li></ul>
+      <a href="https://github.com/TashiKP/YoloV5-PotHole-Detection" target="_blank" rel="noopener">View on GitHub<span class="sr-only"> (opens in a new tab)</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg></a></li>
+    <li class="f-card"><h3>Communify</h3><p class="f-desc">A smart communication app for speech-impaired individuals in Bhutan. Features text-to-speech, symbol-based communication, and supports Dzongkha and English.</p>
+      <ul class="f-tech" aria-label="Built with"><li>React Native</li><li>MongoDB</li><li>Flask</li><li>NLP</li></ul>
+      <a href="https://github.com/TashiKP/Communify" target="_blank" rel="noopener">View on GitHub<span class="sr-only"> (opens in a new tab)</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg></a></li>
+    <li class="f-card"><h3>ACM Student Chapter MIS</h3><p class="f-desc">Web-based system for managing ACM chapter activities including member registration, event tracking, and reporting. Built as a collaborative team project.</p>
+      <ul class="f-tech" aria-label="Built with"><li>Next.js</li><li>MongoDB</li><li>GitHub</li><li>Figma</li></ul>
+      <a href="https://github.com/suzWaks/RUB-ACM-MIS" target="_blank" rel="noopener">View on GitHub<span class="sr-only"> (opens in a new tab)</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg></a></li>
+  </ul>
+</section>
 
 
 <div id="sel"><i></i><i></i><i></i><i></i><b></b></div>
@@ -1230,10 +1280,12 @@ if (flowEl) new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting) fl
 
 /* ---------- deck: one Figma section holds every frame; the scroll itself drives the camera ---------- */
 const deckOn = innerWidth > 760;   // after the white page, the rest of the site lives in the Figma section
-const screens = [], NAMES = ['Home','What I do','Gallery'], PAGE_OF = [0,0,1];
-const GI = NAMES.indexOf('Gallery');   // the gallery's screen number: everything that needs it reads this, never a hard-coded number
+const screens = [], NAMES = ['Home','What I do','Gallery','Field'], PAGE_OF = [0,0,1,1];
+const GI = NAMES.indexOf('Gallery'), FI = NAMES.indexOf('Field');   // the gallery's screen number: everything that needs it reads this, never a hard-coded number
 // where each screen sits on the canvas: column and row (one row). SLIDE: a screen whose move to the next never zooms out (-1 = none).
-const COL = [0,1,2], ROW = [0,0,0], SLIDE = -1;   // no plain slides: every move between frames goes through the Figma view   // "My story" → Gallery is a plain slide
+const COL = [0,1,0,1], ROW = [0,0,1,1], SLIDE = -1;   // Gallery sits on its own row, in its own section under Portfolio
+const SECS = [{name:'Portfolio', frames:[0,1]}, {name:'My story', frames:[2,3]}];   // Figma sections, top to bottom
+const RGAP = () => innerWidth*.4;   // space between rows: room for two section edges and the lower section's name;   // no plain slides: every move between frames goes through the Figma view   // "My story" → Gallery is a plain slide
 const NCOL = Math.max(...COL)+1, NROW = Math.max(...ROW)+1;
 let ovOn = false, ovT = 0, ovE = 0, ovBack = 2, homePending = false;
 let idx = 1, world = null, pos = 1, target = 1, lastWheel = 0, lastDir = 1, jumping = false, departed = false, shownSel = -1, gStart = 0, prevDy = 0, lastS = 1;
@@ -1241,12 +1293,13 @@ const GAP = () => innerWidth*.1;
 const smooth = x => x*x*(3-2*x);
 function outView(){
   const L=360+40, Rr=innerWidth-256-40, T=40+70, B=innerHeight-110, cw=Rr-L, ch=B-T;
-  return { s: Math.min(cw*.58/innerWidth, ch*.62/innerHeight), cx: L+cw/2, cy: T+ch/2 };
+  return { s: Math.min(cw*.58/innerWidth, ch*.62/innerHeight), cx: L+cw/2, cy: T+ch/2, cw, ch };
 }
 function layout(){
-  const W=innerWidth, H=innerHeight, G=GAP(), P=W*.06;
-  screens.forEach((el,k)=>{ const x=COL[k]*(W+G)+'px', y=ROW[k]*(H+G)+'px'; el.style.left=x; el.style.top=y; Object.assign($$('.wlab')[k].style,{left:x, top:y}); });
-  Object.assign($('#wsec').style,{left:-P+'px', top:`calc(${-P}px - 26px / var(--s))`, width:(NCOL*W+(NCOL-1)*G+2*P)+'px', height:`calc(${NROW*H+(NROW-1)*G+2*P}px + 26px / var(--s))`});
+  const W=innerWidth, H=innerHeight, G=GAP(), RG=RGAP(), P=W*.06;
+  screens.forEach((el,k)=>{ const x=COL[k]*(W+G)+'px', y=ROW[k]*(H+RG)+'px'; el.style.left=x; el.style.top=y; Object.assign($$('.wlab')[k].style,{left:x, top:y}); });
+  $$('.wsec').forEach((box,i)=>{ const f=SECS[i].frames, c0=Math.min(...f.map(k=>COL[k])), c1=Math.max(...f.map(k=>COL[k])), r0=Math.min(...f.map(k=>ROW[k])), r1=Math.max(...f.map(k=>ROW[k]));
+    Object.assign(box.style,{left:(c0*(W+G)-P)+'px', top:`calc(${r0*(H+RG)-P}px - 26px / var(--s))`, width:((c1-c0+1)*W+(c1-c0)*G+2*P)+'px', height:`calc(${(r1-r0+1)*H+(r1-r0)*RG+2*P}px + 26px / var(--s))`}); });
 }
 function layers(sel){ $('#rows').innerHTML = NAMES.map((n,i)=>`<div class="row in${i===sel?' sel':''}"><span class="car"></span>${ROW_ICON['#']}<span>${n}</span></div>`).join(''); $$('#left .pg').forEach((p,i)=>p.classList.toggle('on', i===PAGE_OF[sel])); $$('.wlab').forEach((l,i)=>l.classList.toggle('sel',i===sel)); }
 function pagerOn(k){ $$('#pager button').forEach((b,i)=>{ b.classList.toggle('on',i===k); b.setAttribute('aria-current', i===k?'true':'false'); }); }
@@ -1255,18 +1308,20 @@ function enter(el){ el.querySelectorAll('.reveal').forEach(r=>r.classList.add('i
 
 // pos is a number of frames: 0 = Home, 1 = How I work ... Between two whole numbers the camera is zoomed out.
 function render(){
-  const W=innerWidth, H=innerHeight, G=GAP(), o=outView();
-  const k=Math.floor(pos), f=pos-k, k2=Math.min(k+1,screens.length-1), e2=smooth(f);
+  const W=innerWidth, H=innerHeight, G=GAP(), RG=RGAP(), o=outView();
+  const k=Math.floor(pos), f=pos-k, k2=Math.min(k+1,screens.length-1), e2=smooth(clamp((f-.18)/.64));   // the pan happens mostly while zoomed out
   const panX=COL[k]+(COL[k2]-COL[k])*e2, panY=ROW[k]+(ROW[k2]-ROW[k])*e2;
   const d=Math.abs(pos-Math.round(pos));
   const straight = k===SLIDE && k2===SLIDE+1;     // "My story" → Timeline: a plain slide, no zoomed-out preview
   const z = jumping ? 1 : straight ? 0 : smooth(clamp(d/.36));   // stays zoomed out through the middle of the move
-  const s=1+(o.s-1)*z, scx=W/2+(o.cx-W/2)*z, scy=H/2+(o.cy-H/2)*z;
-  const wx=panX*(W+G)+W/2, wy=panY*(H+G)+H/2;
+  const spanW=Math.abs(COL[k2]-COL[k])*(W+G)+W, spanH=Math.abs(ROW[k2]-ROW[k])*(H+RG)+H;   // both frames of this move
+  const sOut=Math.min(o.s, o.cw*.86/spanW, o.ch*.86/spanH);   // zoom out far enough to keep both in view the whole way
+  const s=Math.pow(sOut, z), scx=W/2+(o.cx-W/2)*z, scy=H/2+(o.cy-H/2)*z;   // log-space zoom: even speed in and out
+  const wx=panX*(W+G)+W/2, wy=panY*(H+RG)+H/2;
   let S=s, tx=scx-wx*s, ty=scy-wy*s;
   if (ovE > 0){
     // overview: every frame fits the canvas between the panels. Blend in log-scale around the canvas centre so it glides.
-    const PP=W*.06, total=NCOL*W+(NCOL-1)*G+2*PP, totalH=NROW*H+(NROW-1)*G+2*PP, L=400, Rr=W-296, T=110, B=H-120;
+    const PP=W*.06, total=NCOL*W+(NCOL-1)*G+2*PP, totalH=NROW*H+(NROW-1)*RG+2*PP, L=400, Rr=W-296, T=110, B=H-120;
     const so=Math.min((Rr-L)*.9/total, (B-T)*.8/totalH), cx=(L+Rr)/2, cy=(T+B)/2;
     const e=ovE*ovE*(3-2*ovE);
     S=Math.exp(Math.log(s)+(Math.log(so)-Math.log(s))*e);
@@ -1282,12 +1337,14 @@ function render(){
   const dk = (smooth(clamp((pos-(GI-1))/.55))*(1-ovE)).toFixed(3);   // "What I do" goes dark as you leave it for the gallery (not in the All pages view)
   if (dk !== lastDark){ lastDark = dk; (darkEl ||= document.getElementById('inside'))?.style.setProperty('--dark', dk); }
 }
-let darkEl = null, lastDark = '';
+let darkEl = null, lastDark = '', lastNow = 0;
 function tick(now){
   requestAnimationFrame(tick);
+  const dt = Math.min(.05, lastNow ? (now-lastNow)/1000 : 1/60); lastNow = now;   // seconds since last frame, capped after a stall
+  const per = r => 1-Math.pow(1-r, dt*60);   // a per-60fps-frame rate, made the same at any refresh rate
   if (!done || !deckOn) return;
   if (Math.abs(ovT-ovE) > .002){
-    ovE += (ovT-ovE)*.085; if (Math.abs(ovT-ovE) <= .002) ovE = ovT;
+    ovE += (ovT-ovE)*per(.085); if (Math.abs(ovT-ovE) <= .002) ovE = ovT;
     render();
     if (ovE === 0 && homePending){ homePending=false; DIVE.jump(ovBack); pos=target=1; idx=1; render(); }
     return;
@@ -1303,7 +1360,7 @@ function tick(now){
     if (departed || idx!==pos){ idx=pos; departed=false; enter(screens[idx]); if(idx===0) cacheLetters(); }
     return;
   }
-  pos += diff*(jumping ? .03 : .05);   // slower, so the Figma view is there long enough to see
+  pos += diff*per(jumping ? .03 : .05);   // slower, so the Figma view is there long enough to see
   if (jumping && Math.abs(target-pos)<.5) jumping=false;
   render();
 }
@@ -1327,13 +1384,13 @@ function jumpTo(k){ if(!done) return;  if (k<=0){ if (typeof DIVE!=='undefined')
 if (deckOn){
   body.classList.add('deck');
   world = document.createElement('div'); world.id = 'world';
-  world.innerHTML = '<div id="wsec"><div class="spill">Portfolio</div></div>';
+  world.innerHTML = SECS.map(x=>`<div class="wsec"><div class="spill">${x.name}</div></div>`).join('');
   $('#hero').before(world);
   const inside = $('#inside');
   const homefr = document.createElement('section'); homefr.id = 'homefr';
   homefr.innerHTML = '<p class="hf1">Hi, I am</p><p class="hf2">Tashi Kuenga.</p>';
-  const gallery = $('#gallery');
-  [homefr, inside, gallery].forEach(el => el.classList.add('scr')); screens.push(homefr, inside, gallery);
+  const gallery = $('#gallery'), field = $('#field');
+  [homefr, inside, gallery, field].forEach(el => el.classList.add('scr')); screens.push(homefr, inside, gallery, field);
   screens.forEach((el,k)=>{ world.appendChild(el); const l=document.createElement('div'); l.className='wlab'; l.textContent=NAMES[k]; world.appendChild(l); });
   layout(); render(); screens.forEach(sc=>sc.querySelectorAll('.reveal').forEach(r=>r.classList.add('in')));
   const pg = document.createElement('nav'); pg.id='pager'; pg.setAttribute('aria-label','Screens');
@@ -2015,7 +2072,7 @@ const GALLERY = (() => {
     <div class="g-story" aria-live="polite"><p class="g-ch"></p><p class="g-txt"></p></div>
     <header class="g-hud"><p class="g-kick">Gallery</p><p class="g-year" aria-live="polite"></p><p class="g-count"></p></header>
 
-    <ol class="sr-only">${M.map(m => `<li>${m.title}${m.cap ? ` (Photoshop piece: ${m.cap})` : ''}</li>`).join('')}</ol>`;
+    <ol class="sr-only">${M.map(m => `<li>${m.cap ? `Photoshop piece: ${m.cap}` : m.title}</li>`).join('')}</ol>`;
 
   const view = sec.querySelector('.g-view'), cam = sec.querySelector('.g-cam'), labs = [...sec.querySelectorAll('.g-lab')];
   // CSS 3D does not cull: anything behind the eye is drawn huge and mirrored, so hide what is behind the camera
@@ -2052,7 +2109,7 @@ const GALLERY = (() => {
     } else write();
   }
   let swapToken = 0, swapPending = false, swapDue = 0, swapTimer = 0;
-  const api = { go, M, X, get cur(){ return cur; }, onEnter: null, swapAt: 0, walking: false, intro: false, skipIntro: null, focus: false, unfocus: null };
+  const api = { go, M, X, get cur(){ return cur; }, onEnter: null, swapAt: 0, walking: false, intro: false, skipIntro: null, focus: false, unfocus: null, doorOpen: false };
   go(0);
   addEventListener('pointermove', e => { lookT = [e.clientX/innerWidth - .5, e.clientY/innerHeight - .5]; }, { passive:true });
   (function frame(){
@@ -2087,22 +2144,27 @@ const GALLERY = (() => {
       if (!inG){
         if (Math.abs(dy) < 2) return;
         if (dy > 0 && at(GI - 1)){ go(0); c = { ...F[0].stop, z: F[0].stop.z + 900 }; GALLERY_ENTER(); }   // walk in from the entrance
-        if (dy < 0 && at(GI + 1)) go(N - 1);
+        if (dy < 0 && at(GI + 1) && cur !== N - 1 && !(window.FIELD && FIELD.wants(dy))) go(N - 1);
         mode = 'pass'; return;
       }
       if (Math.abs(dy) < 2) return eat();                                 // too small to tell yet: hold it, don't let the page pan
       if (api.intro){ eat(); mode = 'eat'; api.skipIntro?.(); return; }     // during the warm-up a swipe only skips it
       if (api.focus){ eat(); mode = 'eat'; api.unfocus?.(); return; }       // with a painting open, a swipe only closes it
-      const s = Math.sign(dy), leaving = (s > 0 && cur === N - 1) || (s < 0 && cur === 0);
+      const s = Math.sign(dy), gl = sec.classList.contains('gl-on');
+      if (gl && api.doorOpen){ eat(); mode = 'eat'; if (s < 0) api.doorOpen = false; return; }               // through the door: a swipe back closes it
+      if (gl && s > 0 && cur === N - 1){ eat(); mode = 'eat'; if (!api.walking) api.doorOpen = true; return; } // at the door: one more swipe opens it
+      const leaving = (s > 0 && cur === N - 1) || (s < 0 && cur === 0);
       if (leaving && Math.abs(pos - GI) < .03){ mode = 'pass'; return; }  // past the first or last picture: the page scroller takes the swipe
       eat(); mode = 'eat'; if (!leaving && !api.walking) go(cur + s);
     }, { passive:false, capture:true });
     addEventListener('keydown', e => {
       if (e.shiftKey) return;
       const dn = ['ArrowDown','PageDown',' ','ArrowRight'].includes(e.key), upk = ['ArrowUp','PageUp','ArrowLeft'].includes(e.key);
-      if (dn && at(GI - 1)){ go(0); GALLERY_ENTER(); } if (upk && at(GI + 1)) go(N - 1);
+      if (dn && at(GI - 1)){ go(0); GALLERY_ENTER(); } if (upk && at(GI + 1) && cur !== N - 1 && !(window.FIELD && FIELD.stage === 1)) go(N - 1);
       if (at(GI) && api.intro && (dn || upk)){ e.preventDefault(); e.stopImmediatePropagation(); api.skipIntro?.(); return; }
       if (at(GI) && api.focus && (dn || upk)){ e.preventDefault(); e.stopImmediatePropagation(); api.unfocus?.(); return; }
+      if (at(GI) && sec.classList.contains('gl-on') && (api.doorOpen ? (dn || upk) : dn && cur === N - 1)){ e.preventDefault(); e.stopImmediatePropagation();
+        if (api.doorOpen){ if (upk) api.doorOpen = false; } else if (!api.walking) api.doorOpen = true; return; }
       if (at(GI) && ((dn && cur < N - 1) || (upk && cur > 0))){ e.preventDefault(); e.stopImmediatePropagation(); if (!api.walking) go(cur + (dn ? 1 : -1)); }
     }, { capture:true });
   } else {
@@ -2246,5 +2308,6 @@ LOADER.whenReady(Promise.all([
 ])).then(()=>{ buildShape(); if (matchMedia('(prefers-reduced-motion: reduce)').matches) { finish(); return; } intro().catch(e=>{ if (e!==SKIP) console.error(e); }); });
 </script>
 <script type="module" src="gallery3d.js"></script>
+<script type="module" src="field3d.js?v=proj1"></script>
 </body>
 </html>

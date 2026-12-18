@@ -188,8 +188,9 @@ function start(){
   const iron = new THREE.MeshStandardMaterial({ color: 0x1d1b19, metalness: .8, roughness: .48, envMapIntensity: 1.4,
     normalMap: T('assets/tex/stone_nrm.jpg', 3, 3), normalScale: new THREE.Vector2(.35, .35) });
   const piece = (geo, vertical, x, y, z) => add(dress(geo, vertical, tint()), doorWood, x, y, z, 0, 0, [true, true]);
-  const studs = [];
+  const studs = [], leafParts = [];
   [-1, 1].forEach(sd => {
+    const c0 = scene.children.length, s0 = studs.length;
     const xo = sd*r, xm = sd*DG, Y = v => WALK_Y + v;
     // backing boards: the arched leaf, darker, seen in the panel recesses
     const R2 = r + .06, sh = new THREE.Shape(), a0 = Math.acos(DG/R2);
@@ -235,10 +236,19 @@ function start(){
     const ring = add(new THREE.TorusGeometry(.12, .016, 16, 48), iron, hx, hy, DZ + .05, 0, 0, [true, true]); ring.rotation.x = -.22;
     if (sd > 0){ add(new RoundedBoxGeometry(.07, .2, .012, 2, .006), iron, hx, hy - .34, DZ + .01, 0, 0, [true, true]);
       add(new RoundedBoxGeometry(.012, .04, .02, 1, .002), new THREE.MeshBasicMaterial({ color: 0x0b0704 }), hx, hy - .34, DZ + .017); }
+
+    leafParts.push({ sd, kids: scene.children.slice(c0), s0, s1: studs.length });
   });
   { const g = new THREE.SphereGeometry(.022, 12, 6, 0, Math.PI*2, 0, Math.PI/2); g.rotateX(Math.PI/2);
-    const im = new THREE.InstancedMesh(g, iron, studs.length), o = new THREE.Object3D();
-    studs.forEach((p, i) => { o.position.set(...p); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }); im.castShadow = im.receiveShadow = true; scene.add(im); }
+    leafParts.forEach(lp => { const sub = studs.slice(lp.s0, lp.s1), im = new THREE.InstancedMesh(g, iron, sub.length), o = new THREE.Object3D();
+      sub.forEach((p, i) => { o.position.set(...p); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }); im.castShadow = im.receiveShadow = true; scene.add(im); lp.kids.push(im); }); }
+  // each leaf hangs on its outer edge (x = ±r), so it can swing open away from the visitor
+  const leaves = leafParts.map(({ sd, kids }) => { const pv = new THREE.Group(); pv.position.set(sd*r, 0, DZ); scene.add(pv); pv.updateMatrixWorld(true);
+    kids.forEach(k => pv.attach(k)); pv.userData.sd = sd; return pv; });
+  // what lies beyond the door: plain white light, unfogged and outside the tone curve so it reads as pure white
+  const beyond = new THREE.Mesh(new THREE.PlaneGeometry(AW + 2, AH + 2), new THREE.MeshBasicMaterial({ color: 0x000000, toneMapped: false, fog: false }));
+  beyond.position.set(0, WALK_Y + AH/2, END - 1.4); beyond.visible = false; scene.add(beyond);
+  const beyondLight = new THREE.PointLight(0xfff3e4, 0, 34, 1.6); beyondLight.position.set(0, WALK_Y + 2.6, END - .8); scene.add(beyondLight);
 
   // -- light from beyond, painted on (no sub-pixel gaps to shimmer): a soft glow at the foot of the door and on the water
   const glowTex = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const x = c.getContext('2d');
@@ -604,7 +614,7 @@ function start(){
   window.__G3 = { finish, composer, renderer, scene, get water(){ return water; }, get camera(){ return camera; }, get pics(){ return pics; }, get quality(){ return quality; } };   // for checks
 
   // ---- camera and pointer
-  const cam = { z: stops[0] + 10, look: [0, 0], lookT: [0, 0], yaw: 0 };
+  const cam = { z: stops[0] + 10, v: 0, look: [0, 0], lookT: [0, 0], yaw: 0 };   // v: walking speed, so a walk can build up and settle
   camera.position.set(0, EYE, cam.z);
   const clock = new THREE.Clock();
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), waterPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -WATER_Y), hit = new THREE.Vector3();
@@ -618,7 +628,10 @@ function start(){
     const now = clock.elapsedTime; if (now - lastRip < .12 || (lastHit && lastHit.distanceTo(hit) < .35)) return;
     lastRip = now; lastHit = hit.clone(); rip[ripK++ % RIP].set(hit.x, hit.z, now, .7);
   }, { passive: true });
-  G.onEnter = () => { cam.z = stops[0] + 10; };   // further back than this puts the camera outside the hall (a framed box on screen)
+  const veil = document.createElement('div'); veil.className = 'g-white'; veil.setAttribute('aria-hidden', 'true'); sec.append(veil);
+  let doorP = 0, doorShown = -1, handed = false;
+  G.doorOpen = false;
+  G.onEnter = () => { cam.z = stops[0] + 10; cam.v = 0; G.doorOpen = false; doorP = 0; };   // further back than this puts the camera outside the hall (a framed box on screen)
 
   // ---- warm-up, the first time the gallery is entered on a visit: the hall is dark, "This is my story" shows, the lamps
   //      switch on in pairs from near to far, then the camera walks in. A swipe or key skips to the end (G.skipIntro).
@@ -630,7 +643,10 @@ function start(){
   const titleEl = document.createElement('p'); titleEl.className = 'g-intro'; titleEl.setAttribute('aria-hidden', 'true');
   titleEl.textContent = 'This is my story'; sec.append(titleEl); sec.classList.add('intro');
   const reveal = () => { if (!sec.classList.contains('intro')) return; sec.classList.remove('intro');
-    [...sec.children].forEach(el => { if (el !== titleEl && !el.classList.contains('g-gl')) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 900, easing: 'ease-out' }); }); };
+    // fade each element up to its own resting opacity, not to 1: the door's white veil rests at 0 and the pool/arch layers
+    // are partly see-through, so fading them to 1 flashed the screen white and then snapped back
+    [...sec.children].forEach(el => { if (el === titleEl || el.classList.contains('g-gl')) return;
+      const to = +getComputedStyle(el).opacity; if (to > 0) el.animate([{ opacity: 0 }, { opacity: to }], { duration: 900, easing: 'ease-out' }); }); };
   const finishIntro = () => { intro = 'done'; G.intro = false; titleEl.classList.remove('on'); reveal(); };
   G.intro = false;
 
@@ -757,7 +773,8 @@ function start(){
     ft.push(d); if (ft.length < 40) return;
     const avg = ft.reduce((a, b) => a + b, 0)/ft.length; ft = [];
     const next = avg > 22 ? quality - .25 : avg < 14 && quality < maxQ ? quality + .25 : quality;
-    const q = Math.max(minQ, Math.min(maxQ, next)); if (q !== quality){ quality = q; resize(); shadowFrames = 1; }
+    const q = Math.max(minQ, Math.min(maxQ, next));
+    if (q !== quality && Math.abs(cam.v) < .2){ quality = q; resize(); shadowFrames = 1; }   // resizing reallocates every buffer: never mid-walk
   }
   resize(); addEventListener('resize', () => { resize(); shadowFrames = 2; });
 
@@ -770,7 +787,7 @@ function start(){
       (renderer.compileAsync ? renderer.compileAsync(scene, camera) : Promise.resolve()).catch(() => {}).then(() => { shadowFrames = 2; warm = 2; }); }
     if (warm === 1) return;                                    // shaders compiling in the background; don't stall on a half-ready scene
     if (warm >= 2 && warm < 5 && ++warm === 5){ L && L.g3Done(); }
-    if (shown && loaded && (window.FROZEN || (deck && typeof pos !== 'undefined' && Math.abs(pos - (typeof GI !== 'undefined' ? GI : 2)) >= 1.05))) return;   // first frame always drawn, so the Figma view shows the hall; then frozen there
+    if (shown && loaded && (window.FROZEN || (deck && typeof pos !== 'undefined' && Math.abs(pos - (typeof GI !== 'undefined' ? GI : 2)) >= .98))) return;   // not while the Field (or another screen) fills the view   // first frame always drawn, so the Figma view shows the hall; then frozen there
     if (sec.clientWidth !== size[0] || sec.clientHeight !== size[1]) resize();
     const cur = G.cur;
     if (intro === 'pending'){
@@ -790,7 +807,28 @@ function start(){
     renderer.toneMappingExposure = .3 + .7*room; hemi.intensity = 4.4*room;
     doorLight.intensity = 55*gT; torchLights.forEach(l => { l.intensity = 16*gT; });
     if (cur !== lastCur){ walkFrom = cam.z; walkTo = stops[cur]; lastCur = cur; }
-    if (it >= T_WALK) cam.z += (stops[cur] - cam.z)*(1 - Math.exp(-dt*1.35));   // slower, unhurried walk (held at the entrance during the warm-up)
+    // the walk: a critically damped spring (exact for any frame time), so speed builds from zero, glides, and settles with no
+    // overshoot; a new target mid-walk keeps the current speed instead of jerking. W = 2.1 settles in about the same 2.2 s as before.
+    if (it >= T_WALK){ const W = 2.1, x = cam.z - stops[cur], n = cam.v + W*x, e = Math.exp(-W*dt);
+      cam.z = stops[cur] + (x + n*dt)*e; cam.v = (cam.v - W*n*dt)*e; }
+    {
+      // the door at the end: one more swipe opens it (2.8 s). 0-45% the leaves swing open and light pours in,
+      // 15-100% the camera walks through, 55-100% the screen goes white. A swipe back runs it in reverse.
+      const goal = G.doorOpen && cur === N - 1 ? 1 : 0;
+      doorP += Math.sign(goal - doorP)*Math.min(Math.abs(goal - doorP), dt/2.8);
+      if (doorP > 0 || doorShown !== 0){
+        const swing = ease(doorP/.45), glow = ease(doorP/.35), push = ease((doorP - .15)/.85), white = ease((doorP - .55)/.45);
+        leaves.forEach(pv => { pv.rotation.y = -pv.userData.sd*swing*1.8; });
+        beyond.visible = doorP > 0; beyond.material.color.setScalar(glow);
+        beyondLight.intensity = 90*glow;
+        if (doorP > 0){ cam.z = stops[N - 1] + (END - 1.1 - stops[N - 1])*push; cam.v = 0; }
+        veil.style.opacity = white.toFixed(3);
+        doorShown = doorP;
+      }
+      // fully white: hand over to the Field screen (a cut while both are white)
+      if (doorP >= 1 && G.doorOpen && !handed){ handed = true; setTimeout(() => { if (G.doorOpen && window.FIELD) window.FIELD.enterFromWhite(); }, 250); }
+      if (doorP < 1) handed = false;
+    }
     G.walking = Math.abs(stops[cur] - cam.z) > 2.2;          // until nearly there, another swipe doesn't start the next step
     cam.look[0] += (cam.lookT[0] - cam.look[0])*(1 - Math.exp(-dt*3)); cam.look[1] += (cam.lookT[1] - cam.look[1])*(1 - Math.exp(-dt*3));
     const yawT = camera.aspect < 1 && cur < N - 1 ? -F[cur].side*.42 : 0; cam.yaw += (yawT - cam.yaw)*(1 - Math.exp(-dt*2.2));
@@ -837,7 +875,7 @@ function start(){
       moteW += (wT - moteW)*(1 - Math.exp(-dt*.8)); moteAt.w = moteW; }
 
     if (shadowFrames > 0){ renderer.shadowMap.needsUpdate = true; shadowFrames--; }
-    composer.render(dt); govern();
+    if (doorP < 1 || !shown){ composer.render(dt); govern(); }   // fully white: nothing to see, leave the GPU to the Field screen
     if (!shown){ shown = true; sec.classList.add('gl-on'); }
   });
 }

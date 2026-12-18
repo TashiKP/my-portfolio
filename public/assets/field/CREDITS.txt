@@ -1,0 +1,5 @@
+All assets in this folder are CC0 (public domain) from Poly Haven, https://polyhaven.com
+- sky.jpg: crop of the "Ludwikowice Farmland" HDRI (tonemapped JPG) by Grzegorz Wronkowski
+- grass/: "Grass Medium 02" model (dry colour map, alpha, normal)
+
+Thuenpa Puenzhi (the Four Harmonious Friends), assets/field/friends/four-friends.jpg — generated for this site with PixVerse (Nano Banana 2 Lite, task 441311128154083, 2026-12-18), keyed in field3d.js.

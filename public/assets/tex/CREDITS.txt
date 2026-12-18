@@ -1,3 +1,0 @@
-Textures: ambientCG.com (CC0) — Plaster001, WoodFloor051, Marble012, resized.
-Water normals: three.js examples (MIT) — waternormals.jpg.
-HDRI: Poly Haven (CC0) — brown_photostudio_02, 1k.
